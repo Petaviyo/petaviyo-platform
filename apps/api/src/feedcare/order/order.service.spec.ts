@@ -16,6 +16,8 @@ describe('OrderService', () => {
   // melalui ItemService dari Catalog.
   const orderUpdate = vi.fn();
   const orderWhereAll = vi.fn();
+  const orderItemCreate = vi.fn();
+  const orderItemWhereAll = vi.fn();
   const prismaMock = {
     client: {
       // transaction(fn) menjalankan fn dengan konteks yang sama (tanpa DB asli).
@@ -28,6 +30,10 @@ describe('OrderService', () => {
             first: vi.fn(),
             create: vi.fn(),
             where: vi.fn(() => ({ update: orderUpdate, all: orderWhereAll })),
+          },
+          FeedCareOrderItem: {
+            create: orderItemCreate,
+            where: vi.fn(() => ({ all: orderItemWhereAll })),
           },
           FeedCarePackage: { first: vi.fn() },
         },
@@ -54,6 +60,8 @@ describe('OrderService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    orderItemWhereAll.mockResolvedValue([]);
+    orderItemCreate.mockResolvedValue({});
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -199,6 +207,7 @@ describe('OrderService', () => {
       expect(itemMock.reserveFeedCareStock).toHaveBeenCalledWith(
         'item-1',
         prismaMock.client,
+        1,
       );
       expect(
         prismaMock.client.orm.public.FeedCareOrder.create,
@@ -244,6 +253,7 @@ describe('OrderService', () => {
       expect(itemMock.reserveFeedCareStock).toHaveBeenCalledWith(
         'item-1',
         prismaMock.client,
+        1,
       );
       expect(
         prismaMock.client.orm.public.FeedCareOrder.create,
@@ -260,6 +270,73 @@ describe('OrderService', () => {
         '12500.50',
         prismaMock.client,
         'QRIS',
+      );
+    });
+
+    it('creates one payment for multiple products and their quantities', async () => {
+      donorMock.findByPhone.mockResolvedValue({ id: 'donor-1' });
+      itemMock.reserveFeedCareStock.mockImplementation(
+        async (itemId: string) => ({
+          id: itemId,
+          name: itemId === 'item-1' ? 'Pakan Kucing' : 'Pasir Kucing',
+          price: itemId === 'item-1' ? '25000' : '12500.50',
+        }),
+      );
+      prismaMock.client.orm.public.FeedCareOrder.create.mockResolvedValue({
+        ...createdOrder,
+        itemId: null,
+        quantity: 5,
+        totalAmount: '87501.50',
+      });
+
+      const order = await service.create({
+        phone: '628123456789',
+        items: [
+          { itemId: 'item-1', quantity: 2 },
+          { itemId: 'item-2', quantity: 3 },
+        ],
+      });
+
+      expect(itemMock.reserveFeedCareStock).toHaveBeenNthCalledWith(
+        1,
+        'item-1',
+        prismaMock.client,
+        2,
+      );
+      expect(itemMock.reserveFeedCareStock).toHaveBeenNthCalledWith(
+        2,
+        'item-2',
+        prismaMock.client,
+        3,
+      );
+      expect(
+        prismaMock.client.orm.public.FeedCareOrder.create,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          itemId: null,
+          quantity: 5,
+          totalAmount: '87501.50',
+        }),
+      );
+      expect(orderItemCreate).toHaveBeenCalledTimes(2);
+      expect(orderItemCreate).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          itemId: 'item-1',
+          itemName: 'Pakan Kucing',
+          quantity: 2,
+          unitPrice: '25000',
+        }),
+      );
+      expect(paymentMock.createForOrder).toHaveBeenCalledTimes(1);
+      expect(paymentMock.createForOrder).toHaveBeenCalledWith(
+        createdOrder.id,
+        '87501.50',
+        prismaMock.client,
+        'QRIS',
+      );
+      expect(order).toEqual(
+        expect.objectContaining({ itemId: null, quantity: 5 }),
       );
     });
 
@@ -456,6 +533,42 @@ describe('OrderService', () => {
       expect(itemMock.releaseFeedCareStock).not.toHaveBeenCalled();
       expect(orderUpdate).not.toHaveBeenCalled();
       expect(auditMock.log).not.toHaveBeenCalled();
+    });
+
+    it('restores every item quantity when a multi-item payment expires', async () => {
+      paymentMock.findExpiredBefore.mockResolvedValue([
+        { id: 'payment-1', orderId: 'order-1', status: 'PENDING' },
+      ]);
+      paymentMock.expireIfDue.mockResolvedValue({
+        id: 'payment-1',
+        orderId: 'order-1',
+      });
+      prismaMock.client.orm.public.FeedCareOrder.first.mockResolvedValue({
+        id: 'order-1',
+        status: 'PENDING',
+        itemId: null,
+        quantity: 5,
+      });
+      orderItemWhereAll.mockResolvedValue([
+        { itemId: 'item-1', quantity: 2 },
+        { itemId: 'item-2', quantity: 3 },
+      ]);
+      orderUpdate.mockResolvedValue({ id: 'order-1', status: 'FAILED' });
+
+      await service.expireUnpaidOrders(new Date('2026-11-26T15:00:00.000Z'));
+
+      expect(itemMock.releaseFeedCareStock).toHaveBeenNthCalledWith(
+        1,
+        'item-1',
+        2,
+        prismaMock.client,
+      );
+      expect(itemMock.releaseFeedCareStock).toHaveBeenNthCalledWith(
+        2,
+        'item-2',
+        3,
+        prismaMock.client,
+      );
     });
   });
 

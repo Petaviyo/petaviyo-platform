@@ -24,7 +24,7 @@ export class DonorSessionGuard implements CanActivate {
       feedCareSessionTokenFromCookie(request.headers.cookie),
     );
     if (!identity) {
-      throw new UnauthorizedException('Silakan masuk ke akun FeedCare.');
+      throw new UnauthorizedException('Silakan masuk ke akun Petaviyo.');
     }
 
     request.feedCareMember = identity;

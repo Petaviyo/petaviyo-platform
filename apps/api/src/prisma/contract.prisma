@@ -13,6 +13,7 @@ model Donor {
   sessions            DonorSession[]
   marketplaceOrders   MarketplaceOrder[]
   productReviews      ProductReview[]
+  marketplaceAddresses MarketplaceAddress[]
 
   createdAt TimestamptzString @default(now())
   updatedAt temporal.updatedAtString()
@@ -25,6 +26,31 @@ model DonorSession {
   donor     Donor    @relation(fields: [donorId], references: [id], onDelete: Cascade)
   expiresAt TimestamptzString
   createdAt TimestamptzString @default(now())
+
+  @@index([donorId])
+}
+
+model MarketplaceAddress {
+  id            String   @id @default(uuid())
+  donor         Donor    @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donorId       String
+  recipientName String
+  phone         String
+  provinceCode  String
+  province      String
+  cityCode      String
+  city          String
+  districtCode  String
+  district      String
+  postalCode    String
+  streetAddress String
+  buildingName  String?
+  details       String?
+  latitude      Float
+  longitude     Float
+  isDefault     Boolean  @default(false)
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
 
   @@index([donorId])
 }
@@ -56,6 +82,7 @@ model FeedCareOrder {
   item           Item?    @relation(fields: [itemId], references: [id])
   itemId         String?
 
+  items          FeedCareOrderItem[]
   quantity       Int      @default(1)
   mealsPurchased Int?
   totalAmount    Decimal
@@ -67,6 +94,21 @@ model FeedCareOrder {
 
   createdAt      TimestamptzString @default(now())
   updatedAt      temporal.updatedAtString()
+}
+
+model FeedCareOrderItem {
+  id        String        @id @default(uuid())
+  order     FeedCareOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  item      Item?         @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  itemId    String?
+  itemName  String
+  quantity  Int
+  unitPrice Decimal
+  createdAt TimestamptzString @default(now())
+
+  @@index([orderId])
+  @@index([itemId])
 }
 
 model AdminUser {
@@ -206,13 +248,33 @@ model Item {
   ownerId        String?
 
   specifications ItemSpecification[]
+  variants ItemVariant[]
   feedCareOrders FeedCareOrder[]
+  feedCareOrderItems FeedCareOrderItem[]
   cartItems      CartItem[]
   marketplaceOrderItems MarketplaceOrderItem[]
   reviews        ProductReview[]
 
   createdAt      TimestamptzString @default(now())
   updatedAt      temporal.updatedAtString()
+}
+
+model ItemVariant {
+  id        String   @id @default(uuid())
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId    String
+  name      String
+  price     Decimal
+  stock     Int      @default(0)
+  isActive  Boolean  @default(true)
+  cartItems CartItem[]
+  marketplaceOrderItems MarketplaceOrderItem[]
+  reviews   ProductReview[]
+
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@index([itemId])
 }
 
 model Cart {
@@ -231,13 +293,16 @@ model CartItem {
   cartId     String
   item       Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
   itemId     String
+  variant    ItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  variantId  String?
+  variantKey String   @default("BASE")
   quantity   Int      @default(1)
   isSelected Boolean  @default(true)
 
   createdAt  TimestamptzString @default(now())
   updatedAt  temporal.updatedAtString()
 
-  @@unique([cartId, itemId])
+  @@unique([cartId, itemId, variantKey])
   @@index([itemId])
 }
 
@@ -259,8 +324,12 @@ model MarketplaceOrder {
   phone         String
   address       String
   city          String
+  district      String?
   province      String
   postalCode    String
+  addressDetails String?
+  latitude      Float?
+  longitude     Float?
   courierCode   String
   courierName   String
   shippingFee   Decimal
@@ -281,6 +350,9 @@ model MarketplaceOrderItem {
   orderId        String
   item           Item?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
   itemId         String?
+  variant        ItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  variantId      String?
+  variantName    String?
   itemName       String
   itemCode       String
   unitPrice      Decimal
@@ -313,6 +385,9 @@ model ProductReview {
   donorId   String
   item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
   itemId    String
+  variant   ItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  variantId String?
+  variantName String?
   rating    Int
   comment   String?
   createdAt TimestamptzString @default(now())

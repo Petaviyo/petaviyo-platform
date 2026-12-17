@@ -77,7 +77,7 @@ export class DonorAuthController {
       feedCareSessionTokenFromCookie(request.headers.cookie),
     );
     if (!identity) {
-      throw new UnauthorizedException('Sesi FeedCare tidak valid atau kedaluwarsa.');
+      throw new UnauthorizedException('Sesi akun Petaviyo tidak valid atau kedaluwarsa.');
     }
     return identity;
   }

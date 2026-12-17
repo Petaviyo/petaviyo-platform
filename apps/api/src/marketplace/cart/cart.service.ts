@@ -42,32 +42,58 @@ export class CartService {
       cartItems.map(async (cartItem) => {
         try {
           const item = await this.itemService.findOne(cartItem.itemId);
+          const storedVariant = cartItem.variantId
+            ? item.variants.find(
+                (candidate) => candidate.id === cartItem.variantId,
+              )
+            : undefined;
+          const variant = storedVariant?.isActive ? storedVariant : undefined;
+          const hasVariants = item.variants.some(
+            (candidate) => candidate.isActive,
+          );
+          const stock = cartItem.variantId
+            ? (variant?.stock ?? 0)
+            : hasVariants
+              ? 0
+              : item.stock;
+          const price = storedVariant?.price ?? item.price;
           const available =
             item.isActive &&
             item.itemType === 'PRODUCT' &&
-            item.stock >= cartItem.quantity;
+            (cartItem.variantId
+              ? Boolean(variant)
+              : !hasVariants) &&
+            stock >= cartItem.quantity;
           const lineTotal =
-            toMinorUnits(item.price) * BigInt(cartItem.quantity);
+            toMinorUnits(price) * BigInt(cartItem.quantity);
+          const variantUnavailable = cartItem.variantId
+            ? !variant
+            : hasVariants;
+          const availabilityMessage = available
+            ? null
+            : variantUnavailable
+              ? 'Varian produk sudah tidak tersedia.'
+              : stock < 1
+                ? 'Stok produk habis.'
+                : stock < cartItem.quantity
+                  ? `Stok tersisa ${stock}. Kurangi jumlah sebelum checkout.`
+                  : 'Produk sudah tidak tersedia.';
           return {
             id: cartItem.id,
             itemId: item.id,
             quantity: cartItem.quantity,
             isSelected: cartItem.isSelected,
             isAvailable: available,
-            availabilityMessage: available
-              ? null
-              : item.stock < 1
-                ? 'Stok produk habis.'
-                : item.stock < cartItem.quantity
-                  ? `Stok tersisa ${item.stock}. Kurangi jumlah sebelum checkout.`
-                  : 'Produk sudah tidak tersedia.',
+            availabilityMessage,
             item: {
               id: item.id,
               name: item.name,
               itemCode: item.itemCode,
-              price: String(item.price),
+              price: String(price),
               imageUrl: item.imageUrl,
-              stock: item.stock,
+              stock,
+              variantId: variant?.id ?? cartItem.variantId,
+              variantName: storedVariant?.name ?? null,
               ownerType: item.ownerType,
               ownerId: item.ownerId,
             },
@@ -138,38 +164,71 @@ export class CartService {
     }
   }
 
-  async addItem(donorId: string, itemId: unknown, quantity: unknown = 1) {
+  async addItem(
+    donorId: string,
+    itemId: unknown,
+    quantity: unknown = 1,
+    variantIdValue?: unknown,
+  ) {
     if (typeof itemId !== 'string' || !itemId.trim()) {
       throw new BadRequestException('Item wajib dipilih.');
     }
+    if (
+      variantIdValue !== undefined &&
+      variantIdValue !== null &&
+      (typeof variantIdValue !== 'string' || !variantIdValue.trim())
+    ) {
+      throw new BadRequestException('Varian produk tidak valid.');
+    }
     this.validateQuantity(quantity);
+    const variantId =
+      typeof variantIdValue === 'string' ? variantIdValue.trim() : null;
 
     const [cart, item] = await Promise.all([
       this.getOrCreateCart(donorId),
-      this.itemService.findPurchasableProduct(itemId.trim()),
+      this.itemService.findPurchasableProduct(itemId.trim(), variantId),
     ]);
     if (quantity > item.stock) {
       throw new ConflictException(`Stok produk hanya tersedia ${item.stock}.`);
     }
+    const variantKey = variantId ?? 'BASE';
 
     for (let attempt = 0; attempt < 3; attempt++) {
       const existing = await this.prisma.client.orm.public.CartItem.first({
         cartId: cart.id,
         itemId: item.id,
+        variantKey,
       });
 
       if (existing) {
-        const plan = this.prisma.client.raw.sql`
-          UPDATE "cartItem"
-          SET "quantity" = "quantity" + ${quantity}
-          WHERE "id" = ${existing.id}
-            AND "quantity" + ${quantity} <= (
-              SELECT "stock" FROM "item" WHERE "id" = ${item.id}
-            )
-          RETURNING "id"
-        `
-          .returnsRow({ id: 'pg/text@1' })
-          .build();
+        const plan = variantId
+          ? this.prisma.client.raw.sql`
+              UPDATE "cartItem"
+              SET "quantity" = "quantity" + ${quantity}
+              WHERE "id" = ${existing.id}
+                AND "quantity" + ${quantity} <= (
+                  SELECT "stock" FROM "itemVariant"
+                  WHERE "id" = ${variantId} AND "isActive" = TRUE
+                )
+              RETURNING "id"
+            `
+              .returnsRow({ id: 'pg/text@1' })
+              .build()
+          : this.prisma.client.raw.sql`
+              UPDATE "cartItem"
+              SET "quantity" = "quantity" + ${quantity}
+              WHERE "id" = ${existing.id}
+                AND "quantity" + ${quantity} <= (
+                  SELECT "stock" FROM "item" WHERE "id" = ${item.id}
+                )
+                AND NOT EXISTS (
+                  SELECT 1 FROM "itemVariant"
+                  WHERE "itemId" = ${item.id} AND "isActive" = TRUE
+                )
+              RETURNING "id"
+            `
+              .returnsRow({ id: 'pg/text@1' })
+              .build();
 
         const [updated] = await this.prisma.client.transaction((tx) =>
           tx.query(plan),
@@ -186,12 +245,17 @@ export class CartService {
         await this.prisma.client.orm.public.CartItem.create({
           cartId: cart.id,
           itemId: item.id,
+          variantId,
+          variantKey,
           quantity,
           isSelected: true,
         });
         return this.getCart(donorId);
       } catch (error) {
-        if (!isUniqueViolation(error, 'cartId_itemId') || attempt === 2)
+        if (
+          !isUniqueViolation(error, 'cartId_itemId_variantKey') ||
+          attempt === 2
+        )
           throw error;
       }
     }
@@ -219,6 +283,7 @@ export class CartService {
       this.validateQuantity(update.quantity);
       const item = await this.itemService.findPurchasableProduct(
         cartItem.itemId,
+        cartItem.variantId,
       );
       if (update.quantity > item.stock) {
         throw new ConflictException(
@@ -236,6 +301,7 @@ export class CartService {
       if (update.isSelected) {
         const item = await this.itemService.findPurchasableProduct(
           cartItem.itemId,
+          cartItem.variantId,
         );
         if (item.stock < cartItem.quantity) {
           throw new ConflictException(
@@ -269,10 +335,11 @@ export class CartService {
     if (selected) {
       const available = await Promise.all(
         cartItems.map(async (cartItem) => {
-          const item = await this.itemService.findOne(cartItem.itemId);
+          const item = await this.itemService.findPurchasableProduct(
+            cartItem.itemId,
+            cartItem.variantId,
+          );
           return (
-            item.isActive &&
-            item.itemType === 'PRODUCT' &&
             item.stock >= cartItem.quantity
           );
         }),

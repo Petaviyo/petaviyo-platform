@@ -40,12 +40,20 @@ type CheckoutData = {
   city?: unknown;
   province?: unknown;
   postalCode?: unknown;
+  district?: unknown;
+  addressDetails?: unknown;
+  latitude?: unknown;
+  longitude?: unknown;
   courierCode?: unknown;
   cartItemIds?: unknown;
   items?: unknown;
 };
 
-type CheckoutLine = { itemId: string; quantity: number };
+type CheckoutLine = {
+  itemId: string;
+  quantity: number;
+  variantId?: string;
+};
 
 @Injectable()
 export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
@@ -110,11 +118,12 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
       selectedCartItems.map((cartItem) => ({
         itemId: cartItem.itemId,
         quantity: cartItem.quantity,
+        ...(cartItem.variantId ? { variantId: cartItem.variantId } : {}),
       }));
 
     const products = await Promise.all(
-      checkoutLines.map(({ itemId }) =>
-        this.itemService.findPurchasableProduct(itemId),
+      checkoutLines.map(({ itemId, variantId }) =>
+        this.itemService.findPurchasableProduct(itemId, variantId),
       ),
     );
     const shippingFee = toMinorUnits(courier.fee);
@@ -132,20 +141,50 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
           product: (typeof products)[number];
           quantity: number;
           price: string;
+          variantId: string | null;
+          variantName: string | null;
         }> = [];
         for (const [index, product] of products.entries()) {
           const line = checkoutLines[index];
-          const plan = this.prisma.client.raw.sql`
-            UPDATE "item"
-            SET "stock" = "stock" - ${line.quantity}
-            WHERE "id" = ${product.id}
-              AND "stock" >= ${line.quantity}
-              AND "isActive" = TRUE
-              AND "itemType" = 'PRODUCT'
-            RETURNING "price"
-          `
-            .returnsRow({ price: 'pg/numeric@1' })
-            .build();
+          const plan = line.variantId
+            ? this.prisma.client.raw.sql`
+                UPDATE "itemVariant"
+                SET "stock" = "stock" - ${line.quantity}
+                WHERE "id" = ${line.variantId}
+                  AND "itemId" = ${product.id}
+                  AND "stock" >= ${line.quantity}
+                  AND "isActive" = TRUE
+                  AND EXISTS (
+                    SELECT 1 FROM "item"
+                    WHERE "id" = ${product.id}
+                      AND "isActive" = TRUE
+                      AND "itemType" = 'PRODUCT'
+                  )
+                RETURNING "price", "name"
+              `
+                .returnsRow({
+                  price: 'pg/numeric@1',
+                  name: 'pg/text@1',
+                })
+                .build()
+            : this.prisma.client.raw.sql`
+                UPDATE "item"
+                SET "stock" = "stock" - ${line.quantity}
+                WHERE "id" = ${product.id}
+                  AND "stock" >= ${line.quantity}
+                  AND "isActive" = TRUE
+                  AND "itemType" = 'PRODUCT'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM "itemVariant"
+                    WHERE "itemId" = ${product.id} AND "isActive" = TRUE
+                  )
+                RETURNING "price", NULL::text AS "name"
+              `
+                .returnsRow({
+                  price: 'pg/numeric@1',
+                  name: 'pg/text@1',
+                })
+                .build();
           const [reserved] = await tx.query(plan);
           if (!reserved) {
             throw new ConflictException(
@@ -156,6 +195,8 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
             product,
             quantity: line.quantity,
             price: String(reserved.price),
+            variantId: line.variantId ?? null,
+            variantName: reserved.name,
           });
         }
 
@@ -179,6 +220,8 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
           await tx.orm.public.MarketplaceOrderItem.create({
             orderId: order.id,
             itemId: line.product.id,
+            variantId: line.variantId,
+            variantName: line.variantName,
             itemName: line.product.name,
             itemCode: line.product.itemCode,
             unitPrice: line.price,
@@ -594,13 +637,26 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
       ) {
         throw new BadRequestException('Jumlah item checkout tidak valid.');
       }
-      if (seen.has(line.itemId)) {
+      if (
+        line.variantId !== undefined &&
+        (typeof line.variantId !== 'string' || !line.variantId.trim())
+      ) {
+        throw new BadRequestException('Varian item checkout tidak valid.');
+      }
+      const variantId =
+        typeof line.variantId === 'string' ? line.variantId.trim() : undefined;
+      const identity = `${line.itemId.trim()}:${variantId ?? 'BASE'}`;
+      if (seen.has(identity)) {
         throw new BadRequestException(
-          'Item yang sama tidak boleh dikirim lebih dari satu kali.',
+          'Varian item yang sama tidak boleh dikirim lebih dari satu kali.',
         );
       }
-      seen.add(line.itemId);
-      return { itemId: line.itemId, quantity: line.quantity as number };
+      seen.add(identity);
+      return {
+        itemId: line.itemId.trim(),
+        quantity: line.quantity as number,
+        ...(variantId ? { variantId } : {}),
+      };
     });
   }
 
@@ -621,7 +677,56 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
       }
       result[field] = value.trim();
     }
-    return result;
+    const district = this.optionalAddressText(data.district, 'district');
+    const addressDetails = this.optionalAddressText(
+      data.addressDetails,
+      'addressDetails',
+    );
+    const hasLatitude = data.latitude !== undefined;
+    const hasLongitude = data.longitude !== undefined;
+    if (hasLatitude !== hasLongitude) {
+      throw new BadRequestException(
+        'latitude dan longitude harus dikirim bersama.',
+      );
+    }
+
+    let latitude: number | undefined;
+    let longitude: number | undefined;
+    if (hasLatitude && hasLongitude) {
+      if (
+        typeof data.latitude !== 'number' ||
+        !Number.isFinite(data.latitude) ||
+        data.latitude < -90 ||
+        data.latitude > 90 ||
+        typeof data.longitude !== 'number' ||
+        !Number.isFinite(data.longitude) ||
+        data.longitude < -180 ||
+        data.longitude > 180
+      ) {
+        throw new BadRequestException('Koordinat alamat tidak valid.');
+      }
+      latitude = data.latitude;
+      longitude = data.longitude;
+    }
+
+    return {
+      ...result,
+      ...(district ? { district } : {}),
+      ...(addressDetails ? { addressDetails } : {}),
+      ...(latitude !== undefined && longitude !== undefined
+        ? { latitude, longitude }
+        : {}),
+    };
+  }
+
+  private optionalAddressText(value: unknown, field: string) {
+    if (value === undefined || value === null || value === '') return null;
+    if (typeof value !== 'string' || value.length > 500) {
+      throw new BadRequestException(
+        `${field} harus berupa teks maksimal 500 karakter.`,
+      );
+    }
+    return value.trim() || null;
   }
 
   private generateOrderNumber() {
@@ -646,7 +751,8 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
       return (
         !current ||
         current.itemId !== before.itemId ||
-        current.quantity !== before.quantity
+        current.quantity !== before.quantity ||
+        current.variantId !== before.variantId
       );
     });
     if (changed) {
@@ -662,14 +768,24 @@ export class MarketplaceOrderService implements OnModuleInit, OnModuleDestroy {
     }).all();
     for (const line of lines) {
       if (!line.itemId) continue;
-      const plan = this.prisma.client.raw.sql`
-        UPDATE "item"
-        SET "stock" = "stock" + ${line.quantity}
-        WHERE "id" = ${line.itemId}
-        RETURNING "id"
-      `
-        .returnsRow({ id: 'pg/text@1' })
-        .build();
+      const plan = line.variantId
+        ? this.prisma.client.raw.sql`
+            UPDATE "itemVariant"
+            SET "stock" = "stock" + ${line.quantity}
+            WHERE "id" = ${line.variantId}
+              AND "itemId" = ${line.itemId}
+            RETURNING "id"
+          `
+            .returnsRow({ id: 'pg/text@1' })
+            .build()
+        : this.prisma.client.raw.sql`
+            UPDATE "item"
+            SET "stock" = "stock" + ${line.quantity}
+            WHERE "id" = ${line.itemId}
+            RETURNING "id"
+          `
+            .returnsRow({ id: 'pg/text@1' })
+            .build();
       await tx.query(plan);
     }
   }

@@ -4,6 +4,13 @@ export interface CreateItemSpecificationDto {
   value: string;
 }
 
+export interface ItemVariantDto {
+  id?: string;
+  name: string;
+  price: string;
+  stock: number;
+}
+
 export interface CreateItemDto {
   // Item Code dibuat otomatis oleh backend
   // Tetap optional untuk kompatibilitas proses update
@@ -19,4 +26,5 @@ export interface CreateItemDto {
   ownerType?: string;
   ownerId?: string;
   specifications?: CreateItemSpecificationDto[];
+  variants?: ItemVariantDto[];
 }
