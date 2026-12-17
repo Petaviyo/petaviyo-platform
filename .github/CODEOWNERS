@@ -1,4 +1,5 @@
-# Semua file dimiliki tim inti Petaviyo (3 developer, hak setara).
-# Setiap pull request otomatis meminta review dari tim ini.
-# Team "core" harus punya akses Write/Admin ke repo agar aturan ini berlaku.
-* @petaviyo/core
+# Semua file dimiliki tim inti Petaviyo (hak setara).
+# Setiap pull request otomatis meminta review dari mereka, dan aturan branch
+# mewajibkan minimal 1 approval dari salah satu code owner selain pembuat PR.
+# Setiap nama di sini harus punya akses Write/Admin ke repo agar dianggap valid.
+* @Akmalalfatah @frdintegrasi @TihaHideung @nurdjatiinvensi-glitch

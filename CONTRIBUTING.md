@@ -1,6 +1,6 @@
 # Panduan Kontribusi — Petaviyo Platform
 
-Panduan ini berlaku untuk seluruh tim inti Petaviyo (`@petaviyo/core`).
+Panduan ini berlaku untuk seluruh tim inti Petaviyo, yaitu para code owner di [.github/CODEOWNERS](.github/CODEOWNERS).
 Ketiga developer punya hak yang setara: semuanya **Admin** repo dan **code owner**.
 Karena hak-nya sama, aturan di bawah adalah **kesepakatan tim** yang dijaga bersama.
 
@@ -82,7 +82,7 @@ Contoh: `feat: tambah pembayaran QRIS di checkout`
    ```
    Isi template PR: apa yang berubah, cara mengetes, screenshot (jika ada perubahan tampilan), dan `Closes #42`.
 6. **GitHub Actions (CI) menjalankan build dan test**, dan **Vercel membuat Preview URL** untuk PR tersebut. Reviewer bisa mencoba langsung di browser.
-7. **Review.** CODEOWNERS otomatis meminta review dari `@petaviyo/core`.
+7. **Review.** CODEOWNERS otomatis meminta review dari para code owner.
    - Minimal **1 approval dari orang selain pembuat PR**.
    - Perubahan di `apps/api/migrations/`, auth, pembayaran, atau akses admin → direview **Backend & Security**.
    - Perubahan tampilan → dicek **Frontend / Lead Dev**; kesesuaian kebutuhan produk → dicek **PM**.
