@@ -32,11 +32,17 @@ export class CartController {
   @Post(':donorId/items')
   addItem(
     @Param('donorId') donorId: string,
-    @Body() body: { itemId?: unknown; quantity?: unknown },
+    @Body()
+    body: { itemId?: unknown; quantity?: unknown; variantId?: unknown },
     @Req() request: Pick<FeedCareRequest, 'feedCareMember'>,
   ) {
     this.assertOwner(donorId, request);
-    return this.cartService.addItem(donorId, body.itemId, body.quantity ?? 1);
+    return this.cartService.addItem(
+      donorId,
+      body.itemId,
+      body.quantity ?? 1,
+      body.variantId,
+    );
   }
 
   @Patch(':donorId/items/:cartItemId')
@@ -75,7 +81,7 @@ export class CartController {
     request: Pick<FeedCareRequest, 'feedCareMember'>,
   ) {
     if (!request.feedCareMember) {
-      throw new UnauthorizedException('Silakan masuk ke akun member.');
+      throw new UnauthorizedException('Silakan masuk ke akun Petaviyo.');
     }
     if (request.feedCareMember.id !== donorId) {
       throw new UnauthorizedException(

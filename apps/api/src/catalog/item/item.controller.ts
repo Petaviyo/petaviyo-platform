@@ -132,6 +132,22 @@ export class ItemController {
     return this.itemService.restock(id, quantityToAdd);
   }
 
+  @Patch(':id/variants/:variantId/stock')
+  @UseGuards(AdminSessionGuard)
+  @RequireAdminRoles('ADMIN')
+  adjustVariantStock(
+    @Param('id') id: string,
+    @Param('variantId') variantId: string,
+    @Body('adjustment') adjustment: unknown,
+  ) {
+    if (typeof adjustment !== 'number') {
+      throw new BadRequestException(
+        'adjustment harus berupa bilangan bulat bukan nol.',
+      );
+    }
+    return this.itemService.adjustVariantStock(id, variantId, adjustment);
+  }
+
   // GET: Detail Item
   @Get(':id')
   @UseGuards(AdminSessionGuard)

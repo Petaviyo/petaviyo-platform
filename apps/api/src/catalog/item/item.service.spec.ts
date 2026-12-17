@@ -26,6 +26,8 @@ describe('ItemService stock management', () => {
   };
 
   const itemUpdate = vi.fn();
+  const variantWhereAll = vi.fn().mockResolvedValue([]);
+  const variantQuery = vi.fn();
   const auditMock = { log: vi.fn() };
   const clientMock = {
     orm: {
@@ -36,6 +38,13 @@ describe('ItemService stock management', () => {
           where: vi.fn(() => ({ update: itemUpdate })),
         },
         ItemSpecification: { all: vi.fn().mockResolvedValue([]) },
+        ItemVariant: {
+          all: vi.fn().mockResolvedValue([]),
+          where: vi.fn(() => ({ all: variantWhereAll })),
+        },
+        ProductReview: { all: vi.fn().mockResolvedValue([]) },
+        MarketplaceOrder: { all: vi.fn().mockResolvedValue([]) },
+        MarketplaceOrderItem: { all: vi.fn().mockResolvedValue([]) },
       },
     },
     raw: {
@@ -47,6 +56,10 @@ describe('ItemService stock management', () => {
         };
       }),
     },
+    transaction: vi.fn(
+      async (callback: (tx: { query: typeof variantQuery }) => Promise<unknown>) =>
+        callback({ query: variantQuery }),
+    ),
   };
   const service = new ItemService(
     { client: clientMock } as unknown as PrismaService,
@@ -56,6 +69,8 @@ describe('ItemService stock management', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    variantWhereAll.mockResolvedValue([]);
+    variantQuery.mockResolvedValue([{ stock: 6 }]);
   });
 
   it('lists only active Petaviyo products in FeedCare, regardless of the legacy flag', async () => {
@@ -95,7 +110,15 @@ describe('ItemService stock management', () => {
         search: 'KIBBLE',
       }),
     ).resolves.toEqual([
-      { ...petaviyoItem, categoryId: 'category-1', description: 'For cats' },
+      {
+        ...petaviyoItem,
+        categoryId: 'category-1',
+        description: 'For cats',
+        averageRating: null,
+        reviewCount: 0,
+        soldCount: 0,
+        variants: [],
+      },
     ]);
   });
 
@@ -117,12 +140,109 @@ describe('ItemService stock management', () => {
     ]);
 
     await expect(service.findAvailableProducts()).resolves.toEqual([
-      merchantProduct,
-      activePetaviyoProduct,
+      {
+        ...merchantProduct,
+        averageRating: null,
+        reviewCount: 0,
+        soldCount: 0,
+        variants: [],
+      },
+      {
+        ...activePetaviyoProduct,
+        averageRating: null,
+        reviewCount: 0,
+        soldCount: 0,
+        variants: [],
+      },
     ]);
     await expect(service.findFeedCareItems()).resolves.toEqual([
       activePetaviyoProduct,
     ]);
+  });
+
+  it('uses active variant pricing and combined stock in catalog results', async () => {
+    const variant = {
+      id: 'variant-1',
+      itemId: 'item-petaviyo',
+      name: '500 gram',
+      price: '3000',
+      stock: 4,
+      isActive: true,
+    };
+    clientMock.orm.public.Item.all.mockResolvedValue([
+      { ...petaviyoItem, stock: 0 },
+    ]);
+    clientMock.orm.public.ItemVariant.all.mockResolvedValue([
+      variant,
+      { ...variant, id: 'inactive-variant', isActive: false, price: '1000' },
+    ]);
+
+    await expect(service.findAvailableProducts()).resolves.toEqual([
+      {
+        ...petaviyoItem,
+        stock: 4,
+        price: '3000',
+        averageRating: null,
+        reviewCount: 0,
+        soldCount: 0,
+        variants: [variant],
+      },
+    ]);
+  });
+
+  it('includes average rating and paid sales totals in marketplace results', async () => {
+    clientMock.orm.public.Item.all.mockResolvedValue([
+      { ...petaviyoItem, stock: 5 },
+    ]);
+    clientMock.orm.public.ProductReview.all.mockResolvedValue([
+      { itemId: petaviyoItem.id, rating: 5 },
+      { itemId: petaviyoItem.id, rating: 4 },
+      { itemId: 'other-item', rating: 1 },
+    ]);
+    clientMock.orm.public.MarketplaceOrder.all.mockResolvedValue([
+      { id: 'paid-order', status: 'PAID' },
+      { id: 'pending-order', status: 'PENDING_PAYMENT' },
+    ]);
+    clientMock.orm.public.MarketplaceOrderItem.all.mockResolvedValue([
+      { itemId: petaviyoItem.id, orderId: 'paid-order', quantity: 3 },
+      { itemId: petaviyoItem.id, orderId: 'pending-order', quantity: 8 },
+      { itemId: 'other-item', orderId: 'paid-order', quantity: 5 },
+    ]);
+
+    await expect(service.findAvailableProducts()).resolves.toMatchObject([
+      { averageRating: 4.5, reviewCount: 2, soldCount: 3 },
+    ]);
+  });
+
+  it('requires a valid active variant when a product has variants', async () => {
+    const variant = {
+      id: 'variant-1',
+      itemId: item.id,
+      name: '500 gram',
+      price: '3500',
+      stock: 2,
+      isActive: true,
+    };
+    clientMock.orm.public.Item.first.mockResolvedValue({
+      ...item,
+      isActive: true,
+      stock: 10,
+    });
+    variantWhereAll.mockResolvedValue([variant]);
+
+    await expect(service.findPurchasableProduct(item.id)).rejects.toThrow(
+      'Pilih varian produk terlebih dahulu.',
+    );
+    await expect(
+      service.findPurchasableProduct(item.id, variant.id),
+    ).resolves.toMatchObject({
+      price: variant.price,
+      stock: variant.stock,
+      variant,
+    });
+    await expect(
+      service.findPurchasableProduct(item.id, 'inactive-variant'),
+    ).rejects.toThrow('Varian produk tidak tersedia.');
   });
 
   it('updates stock to zero and records the change', async () => {
@@ -152,7 +272,58 @@ describe('ItemService stock management', () => {
     expect(clientMock.orm.public.Item.first).not.toHaveBeenCalled();
   });
 
-  it('reserves one unit with a conditional update and rejects a lost race', async () => {
+  it('adjusts variant stock atomically and audits the resulting quantity', async () => {
+    const variant = {
+      id: 'variant-1',
+      itemId: item.id,
+      name: '500 gram',
+      price: '3500',
+      stock: 5,
+      isActive: true,
+    };
+    clientMock.orm.public.Item.first.mockResolvedValue(item);
+    variantWhereAll.mockResolvedValue([variant]);
+
+    await expect(
+      service.adjustVariantStock(item.id, variant.id, 1),
+    ).resolves.toMatchObject({ stock: 6 });
+    expect(variantQuery).toHaveBeenCalledTimes(1);
+    expect(clientMock.raw.sql.mock.calls[0][0].join('')).toContain(
+      '"itemVariant"',
+    );
+    expect(auditMock.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'ITEM_VARIANT_STOCK_RESTOCKED',
+        entityId: variant.id,
+        oldValue: { itemId: item.id, stock: 5 },
+        newValue: { itemId: item.id, stock: 6 },
+      }),
+      expect.any(Object),
+    );
+  });
+
+  it('does not allow variant stock to be reduced below zero', async () => {
+    const variant = {
+      id: 'variant-1',
+      itemId: item.id,
+      name: '500 gram',
+      price: '3500',
+      stock: 0,
+      isActive: true,
+    };
+    clientMock.orm.public.Item.first.mockResolvedValue(item);
+    variantWhereAll.mockResolvedValue([variant]);
+    variantQuery.mockResolvedValue([]);
+
+    await expect(
+      service.adjustVariantStock(item.id, variant.id, -1),
+    ).rejects.toThrow(ConflictException);
+    expect(clientMock.raw.sql.mock.calls[0][0].join('')).toContain(
+      '"stock" >= $',
+    );
+  });
+
+  it('reserves the requested quantity conditionally and rejects a lost race', async () => {
     clientMock.orm.public.Item.first.mockResolvedValue({
       ...petaviyoItem,
       stock: 1,
@@ -160,12 +331,13 @@ describe('ItemService stock management', () => {
     const tx = { execute: vi.fn().mockResolvedValue({ affectedRows: 0 }) };
 
     await expect(
-      service.reserveFeedCareStock(item.id, tx as never),
+      service.reserveFeedCareStock(item.id, tx as never, 3),
     ).rejects.toThrow(ConflictException);
     expect(clientMock.raw.sql).toHaveBeenCalled();
     expect(clientMock.raw.sql.mock.calls[0][0].join('')).toContain(
       '"ownerType" = \'PETHUB\'',
     );
+    expect(clientMock.raw.sql.mock.calls[0]).toContain(3);
     expect(tx.execute).toHaveBeenCalledTimes(1);
   });
 

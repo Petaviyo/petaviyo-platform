@@ -11,7 +11,7 @@ import { AppLoggerService } from '../../common/logging/app-logger.service.js';
 import { AuditLogService } from '../../common/logging/audit-log.service.js';
 import type { TxContext } from '../../prisma/db-context.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { CreateItemDto } from './dto/create-item.dto.js';
+import { CreateItemDto, ItemVariantDto } from './dto/create-item.dto.js';
 
 @Injectable()
 export class ItemService {
@@ -23,15 +23,18 @@ export class ItemService {
 
   // GET: Daftar Item
   async findAll() {
-    const items = await this.prisma.client.orm.public.Item.all();
-    const specifications =
-      await this.prisma.client.orm.public.ItemSpecification.all();
+    const [items, specifications, variants] = await Promise.all([
+      this.prisma.client.orm.public.Item.all(),
+      this.prisma.client.orm.public.ItemSpecification.all(),
+      this.prisma.client.orm.public.ItemVariant.all(),
+    ]);
 
     return items.map((item) => ({
       ...item,
       specifications: specifications.filter(
         (specification) => specification.itemId === item.id,
       ),
+      variants: variants.filter((variant) => variant.itemId === item.id),
     }));
   }
 
@@ -59,7 +62,7 @@ export class ItemService {
   ) {
     const items = await this.prisma.client.orm.public.Item.all();
     const search = filters.search?.trim().toLocaleLowerCase();
-    return items.filter(
+    const availableItems = items.filter(
       (item) =>
         item.isActive &&
         item.itemType === 'PRODUCT' &&
@@ -70,6 +73,66 @@ export class ItemService {
           item.name.toLocaleLowerCase().includes(search) ||
           item.description?.toLocaleLowerCase().includes(search)),
     );
+    const availableItemIds = new Set(availableItems.map((item) => item.id));
+    const variants =
+      availableItemIds.size === 0
+        ? []
+        : (await this.prisma.client.orm.public.ItemVariant.all()).filter(
+            (variant) =>
+              availableItemIds.has(variant.itemId) && variant.isActive,
+          );
+    const [reviews, orders, orderItems] = await Promise.all([
+      this.prisma.client.orm.public.ProductReview.all(),
+      this.prisma.client.orm.public.MarketplaceOrder.all(),
+      this.prisma.client.orm.public.MarketplaceOrderItem.all(),
+    ]);
+    const paidOrderIds = new Set(
+      orders
+        .filter((order) => order.status === 'PAID')
+        .map((order) => order.id),
+    );
+    const salesByItem = new Map<string, number>();
+    for (const orderItem of orderItems) {
+      if (orderItem.itemId && paidOrderIds.has(orderItem.orderId)) {
+        salesByItem.set(
+          orderItem.itemId,
+          (salesByItem.get(orderItem.itemId) ?? 0) + orderItem.quantity,
+        );
+      }
+    }
+
+    return availableItems.map((item) => {
+      const itemVariants = variants.filter(
+        (variant) => variant.itemId === item.id,
+      );
+      const itemReviews = reviews.filter((review) => review.itemId === item.id);
+      const reviewCount = itemReviews.length;
+      const averageRating =
+        reviewCount === 0
+          ? null
+          : Math.round(
+              (itemReviews.reduce((sum, review) => sum + review.rating, 0) /
+                reviewCount) *
+                100,
+            ) / 100;
+      const marketplaceStats = {
+        averageRating,
+        reviewCount,
+        soldCount: salesByItem.get(item.id) ?? 0,
+      };
+      if (itemVariants.length === 0) {
+        return { ...item, ...marketplaceStats, variants: [] };
+      }
+      return {
+        ...item,
+        ...marketplaceStats,
+        price: itemVariants
+          .map((variant) => variant.price)
+          .sort((left, right) => Number(left) - Number(right))[0],
+        stock: itemVariants.reduce((sum, variant) => sum + variant.stock, 0),
+        variants: itemVariants,
+      };
+    });
   }
 
   async findMarketplaceCategories() {
@@ -88,12 +151,31 @@ export class ItemService {
       }));
   }
 
-  async findPurchasableProduct(id: string) {
+  async findPurchasableProduct(id: string, variantId?: string | null) {
     const item = await this.findOne(id);
     if (!item.isActive || item.itemType !== 'PRODUCT') {
       throw new NotFoundException(
         'Produk tidak ditemukan atau tidak tersedia.',
       );
+    }
+    const activeVariants = item.variants.filter((variant) => variant.isActive);
+    if (activeVariants.length > 0) {
+      if (!variantId) {
+        throw new BadRequestException('Pilih varian produk terlebih dahulu.');
+      }
+      const variant = activeVariants.find(
+        (candidate) => candidate.id === variantId,
+      );
+      if (!variant) {
+        throw new BadRequestException('Varian produk tidak tersedia.');
+      }
+      if (variant.stock < 1) {
+        throw new ConflictException('Varian produk sedang habis.');
+      }
+      return { ...item, price: variant.price, stock: variant.stock, variant };
+    }
+    if (variantId) {
+      throw new BadRequestException('Produk ini tidak memiliki varian aktif.');
     }
     if (item.stock < 1) {
       throw new ConflictException('Produk sedang habis.');
@@ -122,6 +204,11 @@ export class ItemService {
     }
 
     const currentItem = await this.findOne(id);
+    if (currentItem.variants.some((variant) => variant.isActive)) {
+      throw new BadRequestException(
+        'Atur stok melalui masing-masing varian produk.',
+      );
+    }
     const updatedItem = await this.prisma.client.orm.public.Item.where({
       id,
     }).update({ stock });
@@ -152,6 +239,11 @@ export class ItemService {
     if (currentItem.itemType !== 'PRODUCT') {
       throw new BadRequestException(
         'Stok hanya dapat ditambahkan untuk item bertipe Product.',
+      );
+    }
+    if (currentItem.variants.some((variant) => variant.isActive)) {
+      throw new BadRequestException(
+        'Atur stok melalui masing-masing varian produk.',
       );
     }
 
@@ -189,13 +281,102 @@ export class ItemService {
     });
   }
 
-  async reserveFeedCareStock(id: string, db: TxContext) {
+  async adjustVariantStock(
+    itemId: string,
+    variantId: string,
+    adjustment: number,
+  ) {
+    if (
+      !Number.isSafeInteger(adjustment) ||
+      adjustment === 0 ||
+      Math.abs(adjustment) > 2_147_483_647
+    ) {
+      throw new BadRequestException(
+        'Perubahan stok varian harus berupa bilangan bulat bukan nol.',
+      );
+    }
+
+    const item = await this.findOne(itemId);
+    if (item.itemType !== 'PRODUCT') {
+      throw new BadRequestException(
+        'Stok varian hanya dapat diubah untuk item bertipe Product.',
+      );
+    }
+    const variant = item.variants.find(
+      (candidate) => candidate.id === variantId && candidate.isActive,
+    );
+    if (!variant) {
+      throw new NotFoundException(
+        'Varian aktif tidak ditemukan pada produk tersebut.',
+      );
+    }
+
+    const plan =
+      adjustment > 0
+        ? this.prisma.client.raw.sql`
+            UPDATE "itemVariant"
+            SET "stock" = "stock" + ${adjustment}
+            WHERE "id" = ${variantId}
+              AND "itemId" = ${itemId}
+              AND "isActive" = TRUE
+              AND "stock" <= ${2_147_483_647 - adjustment}
+            RETURNING "stock"
+          `
+            .returnsRow({ stock: 'pg/int4@1' })
+            .build()
+        : this.prisma.client.raw.sql`
+            UPDATE "itemVariant"
+            SET "stock" = "stock" + ${adjustment}
+            WHERE "id" = ${variantId}
+              AND "itemId" = ${itemId}
+              AND "isActive" = TRUE
+              AND "stock" >= ${-adjustment}
+            RETURNING "stock"
+          `
+            .returnsRow({ stock: 'pg/int4@1' })
+            .build();
+
+    return this.prisma.client.transaction(async (tx) => {
+      const [updated] = await tx.query(plan);
+      if (!updated) {
+        throw new ConflictException(
+          adjustment > 0
+            ? 'Stok varian tidak dapat ditambah karena batas maksimum atau data berubah.'
+            : 'Stok varian tidak cukup untuk dikurangi.',
+        );
+      }
+
+      await this.auditLog.log(
+        {
+          action:
+            adjustment > 0
+              ? 'ITEM_VARIANT_STOCK_RESTOCKED'
+              : 'ITEM_VARIANT_STOCK_REDUCED',
+          entity: 'ItemVariant',
+          entityId: variantId,
+          oldValue: { itemId, stock: updated.stock - adjustment },
+          newValue: { itemId, stock: updated.stock },
+        },
+        tx,
+      );
+
+      return { ...variant, stock: updated.stock };
+    });
+  }
+
+  async reserveFeedCareStock(id: string, db: TxContext, quantity = 1) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw new BadRequestException(
+        'Jumlah stok yang dipesan harus berupa bilangan bulat lebih dari nol.',
+      );
+    }
+
     const item = await this.findFeedCareItemById(id);
     const plan = this.prisma.client.raw.sql`
       UPDATE "item"
-      SET "stock" = "stock" - 1
+      SET "stock" = "stock" - ${quantity}
       WHERE "id" = ${id}
-        AND "stock" > 0
+        AND "stock" >= ${quantity}
         AND "isActive" = TRUE
         AND "ownerType" = 'PETHUB'
         AND "itemType" = 'PRODUCT'
@@ -274,14 +455,17 @@ export class ItemService {
       throw new NotFoundException('Item tidak ditemukan');
     }
 
-    const specifications =
-      await this.prisma.client.orm.public.ItemSpecification.all();
+    const [specifications, variants] = await Promise.all([
+      this.prisma.client.orm.public.ItemSpecification.all(),
+      this.prisma.client.orm.public.ItemVariant.where({ itemId: id }).all(),
+    ]);
 
     return {
       ...item,
       specifications: specifications.filter(
         (specification) => specification.itemId === item.id,
       ),
+      variants,
     };
   }
 
@@ -293,7 +477,12 @@ export class ItemService {
         id: item.subcategoryId,
       }),
     ]);
-    return { ...item, category, subcategory };
+    return {
+      ...item,
+      variants: item.variants.filter((variant) => variant.isActive),
+      category,
+      subcategory,
+    };
   }
 
   // POST: Create Item
@@ -313,37 +502,50 @@ export class ItemService {
     const specificationsInput = data.specifications ?? [];
 
     this.validateSpecifications(specificationsInput);
+    this.validateVariants(data.variants, data.itemType ?? 'PRODUCT');
 
     await this.validateCategory(data.categoryId, data.subcategoryId);
 
     // Item Code dibuat otomatis oleh backend
     const itemCode = await this.generateItemCode();
 
-    const item = await this.prisma.client.orm.public.Item.create({
-      itemCode,
-      name: data.name.trim(),
-      itemType: data.itemType ?? 'PRODUCT',
-      description: data.description?.trim() ?? null,
-      price: data.price,
-      imageUrl: data.imageUrl ?? null,
-      categoryId: data.categoryId,
-      subcategoryId: data.subcategoryId,
-      ownerType,
-      ownerId: ownerType === 'MERCHANT' ? data.ownerId!.trim() : null,
-    });
-
-    const specifications = [];
-
-    for (const specification of specificationsInput) {
-      const created =
-        await this.prisma.client.orm.public.ItemSpecification.create({
-          itemId: item.id,
-          name: specification.name.trim(),
-          value: specification.value.trim(),
+    const { item, specifications, variants } =
+      await this.prisma.client.transaction(async (tx) => {
+        const item = await tx.orm.public.Item.create({
+          itemCode,
+          name: data.name.trim(),
+          itemType: data.itemType ?? 'PRODUCT',
+          description: data.description?.trim() ?? null,
+          price: data.price,
+          imageUrl: data.imageUrl ?? null,
+          categoryId: data.categoryId,
+          subcategoryId: data.subcategoryId,
+          ownerType,
+          ownerId: ownerType === 'MERCHANT' ? data.ownerId!.trim() : null,
         });
-
-      specifications.push(created);
-    }
+        const specifications = [];
+        for (const specification of specificationsInput) {
+          specifications.push(
+            await tx.orm.public.ItemSpecification.create({
+              itemId: item.id,
+              name: specification.name.trim(),
+              value: specification.value.trim(),
+            }),
+          );
+        }
+        const variants = [];
+        for (const variant of data.variants ?? []) {
+          variants.push(
+            await tx.orm.public.ItemVariant.create({
+              itemId: item.id,
+              name: variant.name.trim(),
+              price: variant.price,
+              stock: variant.stock,
+            }),
+          );
+        }
+        return { item, specifications, variants };
+      });
 
     this.appLogger.info('ItemService', 'ITEM_CREATED', {
       itemId: item.id,
@@ -358,12 +560,14 @@ export class ItemService {
       newValue: {
         ...item,
         specifications,
+        variants,
       },
     });
 
     return {
       ...item,
       specifications,
+      variants,
     };
   }
 
@@ -382,7 +586,17 @@ export class ItemService {
 
     const resultingOwnerType = data.ownerType ?? currentItem.ownerType;
     const resultingOwnerId = data.ownerId ?? currentItem.ownerId ?? undefined;
+    const resultingItemType = data.itemType ?? currentItem.itemType;
     this.validateOwnership(resultingOwnerType, resultingOwnerId);
+    if (
+      resultingItemType !== 'PRODUCT' &&
+      currentItem.variants.some((variant) => variant.isActive) &&
+      data.variants === undefined
+    ) {
+      throw new BadRequestException(
+        'Nonaktifkan varian sebelum mengubah tipe item.',
+      );
+    }
 
     // Validasi Decimal Price
     if (data.price !== undefined) {
@@ -398,6 +612,9 @@ export class ItemService {
     // Validasi specifications
     if (data.specifications !== undefined) {
       this.validateSpecifications(data.specifications);
+    }
+    if (data.variants !== undefined) {
+      this.validateVariants(data.variants, resultingItemType);
     }
 
     const updatedItem = await this.prisma.client.orm.public.Item.where({
@@ -435,6 +652,10 @@ export class ItemService {
 
     if (!updatedItem) {
       throw new NotFoundException('Item tidak ditemukan');
+    }
+
+    if (data.variants !== undefined) {
+      await this.updateVariants(id, data.variants);
     }
 
     // Ganti specifications jika field dikirim
@@ -608,6 +829,105 @@ export class ItemService {
         );
       }
     }
+  }
+
+  private validateVariants(
+    variants: ItemVariantDto[] | undefined,
+    itemType: string,
+  ) {
+    if (variants === undefined) return;
+    if (!Array.isArray(variants) || variants.length > 100) {
+      throw new BadRequestException('Daftar varian produk tidak valid.');
+    }
+    if (variants.length > 0 && itemType !== 'PRODUCT') {
+      throw new BadRequestException(
+        'Varian hanya dapat digunakan pada produk.',
+      );
+    }
+
+    const names = new Set<string>();
+    const ids = new Set<string>();
+    for (const variant of variants) {
+      if (
+        !variant ||
+        typeof variant !== 'object' ||
+        typeof variant.name !== 'string' ||
+        !variant.name.trim()
+      ) {
+        throw new BadRequestException('Nama setiap varian wajib diisi.');
+      }
+      const normalizedName = variant.name.trim().toLocaleLowerCase();
+      if (names.has(normalizedName)) {
+        throw new BadRequestException('Nama varian tidak boleh duplikat.');
+      }
+      names.add(normalizedName);
+      this.validatePrice(variant.price);
+      if (
+        !Number.isSafeInteger(variant.stock) ||
+        variant.stock < 0 ||
+        variant.stock > 2_147_483_647
+      ) {
+        throw new BadRequestException(
+          'Stok varian harus berupa bilangan bulat nol atau lebih.',
+        );
+      }
+      if (
+        variant.id !== undefined &&
+        (typeof variant.id !== 'string' || !variant.id.trim())
+      ) {
+        throw new BadRequestException('ID varian tidak valid.');
+      }
+      if (variant.id && ids.has(variant.id)) {
+        throw new BadRequestException('ID varian tidak boleh duplikat.');
+      }
+      if (variant.id) ids.add(variant.id);
+    }
+  }
+
+  private async updateVariants(itemId: string, variants: ItemVariantDto[]) {
+    const existing = await this.prisma.client.orm.public.ItemVariant.where({
+      itemId,
+    }).all();
+    const existingById = new Map(
+      existing.map((variant) => [variant.id, variant]),
+    );
+    for (const variant of variants) {
+      if (variant.id && !existingById.has(variant.id)) {
+        throw new BadRequestException(
+          'Varian tidak ditemukan pada produk ini.',
+        );
+      }
+    }
+
+    await this.prisma.client.transaction(async (tx) => {
+      const submittedIds = new Set(
+        variants.flatMap((variant) => (variant.id ? [variant.id] : [])),
+      );
+      for (const current of existing) {
+        if (current.isActive && !submittedIds.has(current.id)) {
+          await tx.orm.public.ItemVariant.where({
+            id: current.id,
+            itemId,
+          }).update({ isActive: false });
+        }
+      }
+      for (const variant of variants) {
+        const values = {
+          name: variant.name.trim(),
+          price: variant.price,
+          stock: variant.stock,
+          isActive: true,
+        };
+        if (variant.id) {
+          await tx.orm.public.ItemVariant.where({
+            id: variant.id,
+            itemId,
+          }).update(values);
+        } else {
+          await tx.orm.public.ItemVariant.create({ itemId, ...values });
+        }
+      }
+    });
   }
 
   private validateOwnership(ownerType: string, ownerId: string | undefined) {

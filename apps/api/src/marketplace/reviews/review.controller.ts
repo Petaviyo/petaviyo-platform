@@ -50,10 +50,29 @@ export class MarketplaceProductController {
   }
 
   @UseGuards(DonorSessionGuard)
+  @Get('products/:itemId/review-eligibility')
+  getReviewEligibility(
+    @Param('itemId') itemId: string,
+    @Req() request: Pick<FeedCareRequest, 'feedCareMember'>,
+  ) {
+    if (!request.feedCareMember) {
+      throw new UnauthorizedException('Silakan masuk ke akun member.');
+    }
+    return this.reviewService.getEligibility(
+      request.feedCareMember.id,
+      itemId,
+    );
+  }
+
+  @UseGuards(DonorSessionGuard)
   @Post('products/:itemId/reviews')
   createReview(
     @Param('itemId') itemId: string,
-    @Body() body: { rating?: unknown; comment?: unknown },
+    @Body() body: {
+      rating?: unknown;
+      comment?: unknown;
+      variantId?: unknown;
+    },
     @Req() request: Pick<FeedCareRequest, 'feedCareMember'>,
   ) {
     if (!request.feedCareMember) {
@@ -64,6 +83,7 @@ export class MarketplaceProductController {
       itemId,
       body.rating,
       body.comment,
+      body.variantId,
     );
   }
 }

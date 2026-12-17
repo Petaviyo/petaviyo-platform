@@ -145,6 +145,43 @@ describe('MarketplaceOrderService', () => {
     expect(result).toMatchObject({ id: 'order-1', totalAmount: '12201.00' });
   });
 
+  it('reserves the selected variant and snapshots its price and name', async () => {
+    itemService.findPurchasableProduct.mockResolvedValue({
+      ...product,
+      price: '45.25',
+      stock: 4,
+      variant: { id: 'variant-1', name: '500 gram' },
+    });
+    query.mockResolvedValue([{ price: '45.25', name: '500 gram' }]);
+
+    await service.checkout('buyer-1', {
+      recipientName: 'Buyer',
+      phone: '08123456789',
+      address: 'Jalan Mawar 1',
+      city: 'Bandung',
+      province: 'Jawa Barat',
+      postalCode: '40111',
+      courierCode: 'JNE_REG',
+      items: [{ itemId: product.id, variantId: 'variant-1', quantity: 2 }],
+    });
+
+    expect(itemService.findPurchasableProduct).toHaveBeenCalledWith(
+      product.id,
+      'variant-1',
+    );
+    expect(query.mock.calls[0][0].strings.join('')).toContain('"itemVariant"');
+    expect(query.mock.calls[0][0].values).toContain('variant-1');
+    expect(createOrderItem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itemId: product.id,
+        variantId: 'variant-1',
+        variantName: '500 gram',
+        unitPrice: '45.25',
+        quantity: 2,
+      }),
+    );
+  });
+
   it('rejects invalid courier and missing address before creating an order', async () => {
     const address = {
       recipientName: 'Buyer',
