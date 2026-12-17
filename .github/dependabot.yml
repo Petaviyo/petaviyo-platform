@@ -12,6 +12,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
+    ignore:
+      # @nestjs/schematics 12.0.17 ke atas hanya mendukung TypeScript 6,
+      # sedangkan proyek ini memakai TypeScript 7 (npm ci gagal, lihat PR #8).
+      # Hapus aturan ini setelah @nestjs/schematics mendukung TypeScript 7.
+      - dependency-name: "@nestjs/schematics"
     groups:
       dependency-minor-patch:
         update-types: [minor, patch]
