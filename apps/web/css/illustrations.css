@@ -1,0 +1,51 @@
+/* The artwork supplies the scene; the message remains real, responsive text. */
+.hv .fc-slide{position:relative;overflow:hidden;text-align:left}
+.fc-slides{display:grid;overflow:hidden}
+.hv .fc-slides .fc-slide{grid-area:1/1;opacity:1;transform:translateX(0);transition:opacity .85s ease,transform .85s ease}
+.hv .fc-slides .fc-slide[data-active="false"]{opacity:0;transform:translateX(2.5%);pointer-events:none}
+.hv .fc-slide img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover}
+.fc-slide-copy{position:absolute;z-index:1;inset:0 auto 0 0;width:48%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(5px,1.1vw,15px);padding:clamp(18px,4.2vw,68px);color:#064e4b;pointer-events:none}
+.fc-slide-kicker{font:900 clamp(11px,1.15vw,16px)/1.2 Nunito,Arial,sans-serif;color:#0a7a75}
+.fc-slide-copy strong{font:400 clamp(30px,4.8vw,72px)/.98 'Lilita One',Nunito,sans-serif;letter-spacing:-.025em}
+.fc-slide-description{max-width:390px;font:800 clamp(11px,1.28vw,18px)/1.35 Nunito,Arial,sans-serif}
+.fc-slide-cta{display:inline-flex;align-items:center;gap:12px;margin-top:4px;padding:9px 17px;border:2px solid #064e4b;border-radius:999px;background:#0a7a75;color:#f8f5ec;font:900 clamp(11px,1.2vw,16px)/1.2 Nunito,Arial,sans-serif;box-shadow:2px 3px 0 #064e4b}
+@media(max-width:700px){
+  .hv .fc-slide{display:flex;flex-direction:column;background:#fff5e6}
+  .hv .fc-slide img{height:185px;aspect-ratio:auto;object-fit:cover;object-position:80% center}
+  .fc-slide-copy{position:static;inset:auto;width:100%;gap:7px;padding:14px 18px 19px}
+  .fc-slide-copy strong{font-size:clamp(27px,8vw,38px)}
+  .fc-slide-description{font-size:12px}
+  .fc-slide-cta{padding:8px 13px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.hv .fc-slides .fc-slide{transition:none;transform:none!important}}
+
+/* Three-card FeedCare coverflow on the page background. */
+.hv .fc-coverflow{position:relative;isolation:isolate;padding:18px 0 38px;background:transparent;border:0;box-shadow:none;overflow:hidden;perspective:1200px}
+.hv .fc-coverflow .fc-slides{position:relative;display:block;overflow:visible;width:80%;aspect-ratio:3/1;margin:0 auto;transform-style:preserve-3d}
+.hv .fc-coverflow .fc-slide{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;border:2px solid #f8f5ec;border-radius:25px;background:#fff5e6;box-shadow:0 12px 22px #0927185c;backface-visibility:hidden;transition:transform .8s cubic-bezier(.2,.72,.2,1),opacity .8s ease,filter .8s ease;will-change:transform}
+.hv .fc-coverflow .fc-slide[data-position="center"]{z-index:3;transform:translateX(0) scale(1) rotateY(0);opacity:1;filter:none}
+.hv .fc-coverflow .fc-slide[data-position="left"]{z-index:1;transform:translateX(-78%) scale(.84) rotateY(17deg);opacity:.76;filter:saturate(.7) brightness(.84)}
+.hv .fc-coverflow .fc-slide[data-position="right"]{z-index:1;transform:translateX(78%) scale(.84) rotateY(-17deg);opacity:.76;filter:saturate(.7) brightness(.84)}
+.hv .fc-coverflow .fc-slide img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.hv .fc-coverflow .fc-slide-copy{width:51%;gap:clamp(6px,.9vw,12px);padding:clamp(16px,2.1vw,32px)}
+.hv .fc-coverflow .fc-slide-copy strong{font-size:clamp(26px,3.25vw,48px);line-height:1.02}
+.hv .fc-coverflow .fc-slide-description{font-size:clamp(11px,1.1vw,16px)}
+.hv .fc-coverflow .fc-slide-cta{font-size:clamp(11px,1.05vw,15px)}
+.fc-indicators{position:absolute;bottom:11px;left:50%;z-index:5;display:flex;align-items:center;gap:9px;transform:translateX(-50%)}
+.fc-indicators button{width:10px;height:10px;min-width:10px;min-height:10px;padding:0;border:0;border-radius:999px;background:#b8c9b3;cursor:pointer;transition:width .3s ease,background .3s ease}
+.fc-indicators button[aria-pressed="true"]{width:33px;background:#064e4b}
+.fc-indicators button:focus-visible{outline:3px solid #f4b66d;outline-offset:4px}
+@media(max-width:700px){
+  .hv .fc-coverflow{padding:12px 0 36px}
+  .hv .fc-coverflow .fc-slides{width:87%;height:365px;aspect-ratio:auto}
+  .hv .fc-coverflow .fc-slide{display:flex;flex-direction:column;border-radius:18px}
+  .hv .fc-coverflow .fc-slide[data-position="left"]{transform:translateX(-86%) scale(.9) rotateY(12deg)}
+  .hv .fc-coverflow .fc-slide[data-position="right"]{transform:translateX(86%) scale(.9) rotateY(-12deg)}
+  .hv .fc-coverflow .fc-slide img{height:178px;flex:none;object-fit:cover;object-position:80% center}
+  .hv .fc-coverflow .fc-slide-copy{width:100%;flex:1;padding:12px 15px 14px;gap:6px}
+  .hv .fc-coverflow .fc-slide-copy strong{font-size:clamp(25px,7vw,36px)}
+  .hv .fc-coverflow .fc-slide-description{font-size:11px}
+  .hv .fc-coverflow .fc-slide-cta{margin-top:auto}
+  .fc-indicators{bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.hv .fc-coverflow .fc-slide,.fc-indicators button{transition:none;will-change:auto}}

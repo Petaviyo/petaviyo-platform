@@ -1,0 +1,52 @@
+/* Petaviyo — Color System & Service Palette.
+   Brand: Warm Cream (background), Sage (panel/kartu), Pet Teal (identitas, navigasi, CTA),
+   Warm Orange (highlight/aksen), Deep Teal (teks utama, CTA sekunder, footer).
+   Dimuat paling akhir supaya menimpa gaya lama. */
+:root{
+ --pv-cream:#f8f5ec;--pv-sage:#ddebcf;--pv-teal:#0a7a75;--pv-orange:#f4b66d;--pv-deep:#064e4b;
+ --pv-orange-ink:#b8661a;
+ --pv-community:#cff5e3;--pv-marketplace:#ffe0c2;--pv-veterinary:#d6ebff;--pv-grooming:#ffe3d6;--pv-hotel:#e4f3d7;
+ --pv-adoption:#ffd6e5;--pv-events:#fff0b3;--pv-ai:#e6d8ff;--pv-passport:#bfeae6;--pv-care:#d7f0db;
+ --ink:var(--pv-deep);--green:var(--pv-teal);--deep:var(--pv-deep);--mint:var(--pv-sage);--orange:var(--pv-orange);--paper:var(--pv-cream);
+}
+body{background:var(--pv-cream);color:var(--pv-deep)}
+
+/* Logo */
+.brand,.admin-logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--pv-deep)}
+.brand img,.admin-logo img{width:44px;height:44px;flex:none;object-fit:contain}
+.brand .brand-name,.admin-logo .brand-name{font-family:Nunito,Arial,sans-serif;font-weight:900;font-size:28px;letter-spacing:-.6px;color:var(--pv-deep);line-height:1}
+.brand span.brand-name::after,.admin-logo span.brand-name::after{content:"";display:inline-block;width:.32em;height:.32em;margin-left:2px;border-radius:50%;background:var(--pv-orange);vertical-align:super}
+@media (max-width:640px){.brand{gap:5px}.brand img{width:32px;height:32px}.brand .brand-name{font-size:21px;letter-spacing:-.5px}}
+@media (max-width:360px){.brand .brand-name{font-size:19px}}
+
+/* Penyebutan brand di teks */
+.petaviyo-word.petaviyo-word{color:inherit;font-weight:900;white-space:nowrap;background:none;padding:0;border-radius:0}
+
+/* Viyo's Ecosystem: warna tiap layanan */
+.ecosystem-nav [data-route] .eco-icon{background:var(--svc,var(--pv-sage));color:var(--svc-ink,var(--pv-deep))}
+.ecosystem-nav button:nth-child(2n) .eco-icon{background:var(--svc,var(--pv-sage));color:var(--svc-ink,var(--pv-deep))}
+[data-route=community]{--svc:var(--pv-community);--svc-ink:#14795a}
+[data-route=shop]{--svc:var(--pv-marketplace);--svc-ink:var(--pv-orange-ink)}
+[data-route=vet]{--svc:var(--pv-veterinary);--svc-ink:#2c64a0}
+[data-route=groom]{--svc:var(--pv-grooming);--svc-ink:#b9503a}
+[data-route=hotel]{--svc:var(--pv-hotel);--svc-ink:#3f7a3a}
+[data-route=adopt]{--svc:var(--pv-adoption);--svc-ink:#b83c69}
+[data-route=event]{--svc:var(--pv-events);--svc-ink:#8a6a00}
+[data-route=ai]{--svc:var(--pv-ai);--svc-ink:#6a45bf}
+[data-route=passport]{--svc:var(--pv-passport);--svc-ink:var(--pv-teal)}
+[data-route=feed]{--svc:var(--pv-care);--svc-ink:#2b7a45}
+.ecosystem-nav button.active .eco-icon{background:var(--svc);color:var(--svc-ink);box-shadow:0 0 0 2px var(--pv-teal),0 6px 12px #064e4b1f}
+.ecosystem-nav button.active{color:var(--pv-deep)}
+
+/* Navigasi pribadi & CTA */
+.workspace-nav button.active,.workspace-nav button[aria-current=page]{background:var(--pv-sage);color:var(--pv-deep)}
+.primary{background:var(--pv-teal);color:#fff}
+.primary:hover{background:var(--pv-deep)}
+.secondary{border-color:#b3cfca;color:var(--pv-teal)}
+.cart-total,.favorite-total,.tab-count{background:var(--pv-orange);color:var(--pv-deep)}
+
+/* Kartu & panel memakai Sage tipis di atas Warm Cream */
+.pane-card,.empty-state,.order-card,.member-card{border-color:#cfe0dc}
+.app-footer{color:#4e6b68}
+.app-footer a{color:var(--pv-teal)}
+.preview-badge{background:var(--pv-orange);color:var(--pv-deep)}

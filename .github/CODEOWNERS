@@ -1,0 +1,4 @@
+# Semua file dimiliki tim inti Petaviyo (3 developer, hak setara).
+# Setiap pull request otomatis meminta review dari tim ini.
+# Team "core" harus punya akses Write/Admin ke repo agar aturan ini berlaku.
+* @petaviyo/core

@@ -1,0 +1,4 @@
+(() => {
+async function request(path,options={}){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);try{const response=await fetch('/api/'+path,{...options,credentials:'same-origin',signal:controller.signal,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...options.headers},body:options.body?JSON.stringify(options.body):undefined});let data;try{data=await response.json();}catch{throw new Error('Respons server belum dapat dibaca. Coba lagi.');}if(!response.ok){const error=new Error(Array.isArray(data.message)?data.message.join(' '):data.message||'Permintaan belum berhasil.');error.status=response.status;throw error;}return data;}catch(e){if(e.name==='AbortError')throw new Error('Server belum merespons. Coba lagi sebentar.');throw e;}finally{clearTimeout(timeout);}}
+window.PetaviyoAPI={request};
+})();

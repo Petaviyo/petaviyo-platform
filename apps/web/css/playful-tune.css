@@ -1,0 +1,43 @@
+/* Revisi visual Petaviyo: banner Beranda yang lebih tenang, aksen warna logo, warna ilustrasi lebih cerah. */
+:root{--pv-hl-orange:#ff9f43;--pv-hl-tang:#f47b20;--pv-hl-brown:#a0612b;--pv-hl-lime:#9ee86a;--pv-hl-sun:#ffd23f;--pv-hl-sky:#4cc3ff}
+
+/* ---------- Banner FeedCare di Beranda ---------- */
+/* Tepi kiri & kanan memudar pelan, bukan terpotong tajam */
+.hv .fc-coverflow{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);perspective:1800px}
+.hv .fc-coverflow .fc-slide{transition:transform 1.15s cubic-bezier(.45,.05,.25,1),opacity 1.15s ease,filter 1.15s ease}
+.hv .fc-coverflow .fc-slide[data-position="left"]{transform:translateX(-70%) scale(.82) rotateY(6deg);opacity:.55;filter:saturate(.85)}
+.hv .fc-coverflow .fc-slide[data-position="right"]{transform:translateX(70%) scale(.82) rotateY(-6deg);opacity:.55;filter:saturate(.85)}
+.hv .fc-coverflow .fc-slide.is-wrapping{opacity:0!important;transition:opacity .4s ease!important}
+@media(max-width:760px){
+ .hv .fc-coverflow{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
+ .hv .fc-coverflow .fc-slide[data-position="left"]{transform:translateX(-80%) scale(.88) rotateY(4deg)}
+ .hv .fc-coverflow .fc-slide[data-position="right"]{transform:translateX(80%) scale(.88) rotateY(-4deg)}
+}
+
+/* ---------- Peta Kota: lingkungan cerah, jalan bertepi ---------- */
+.pm-frame{background:#52c7ee}
+.pm-roads path{fill:none;stroke:#e0a447;stroke-width:calc(var(--rib,18) + 7px);stroke-linecap:round;stroke-linejoin:round}
+.pm-edge{stroke:#ffe9a8!important;opacity:1}
+.pm-trail use{fill:#a0612b;opacity:.75}
+.pm-trail.on .pm-edge{stroke:#fff3c4!important}
+.pm-park-label{background:#ffd23f}
+/* Tampilan Daftar: langit cerah, jalan berwarna */
+.pm-town{background:linear-gradient(#7fd4ff,#c9efff 45%,#fff6d6 85%)}
+.pm-trow::after{background:#8fe36a}
+.pm-trow:nth-child(even)::after{background:#ffd27a}
+
+/* ---------- Aksen warna logo pada komponen hijau Petaviyo ---------- */
+/* Penanda stabilo kuning-oranye di judul section */
+.pv-block-head h2,.catalog-heading h2,.fc3-flow-head h2,.pm-head h2,.fc2-choose h2,.eco-panel-head strong{background:linear-gradient(transparent 60%,#ffd23f 60%,#ffd23f 88%,transparent 88%);padding:0 4px;margin-left:-4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* Tombol hijau dengan bayangan oranye */
+.product-buy,.primary,.hvf-foot .is-ready,.pv-side .primary{box-shadow:3px 3px 0 #f47b20!important}
+.product-buy:hover,.primary:hover{background:#0a7a75;box-shadow:4px 4px 0 #a0612b!important}
+/* Harga memakai oranye-cokelat logo */
+.product-price,.pv-mini strong{color:#d4561a!important}
+/* Chip & tab aktif: hijau dengan titik hijau muda */
+.category-chips button.active,.pv-tabs button[aria-pressed="true"]{background:#064e4b;color:#fff;box-shadow:inset 0 -4px 0 #9ee86a}
+/* Badge kecocokan lebih ceria */
+.product-card.fit-fit .pv-fit,.pv-fit.fit{background:#c8f7a8}
+
+/* page-transition.js: garis warna saat pindah halaman */
+.pv-route-bar{position:fixed;top:0;left:0;right:0;z-index:200;height:4px;pointer-events:none;opacity:0;transform-origin:left center;background:linear-gradient(90deg,#f47b20,#ffd23f 40%,#2fb35a 75%,#4cc3ff);border-radius:0 4px 4px 0}

@@ -1,0 +1,770 @@
+[
+  {
+    "id": "table.adminSession",
+    "label": "Create table \"adminSession\"",
+    "summary": "Creates table \"adminSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "adminSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"adminSession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"adminSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"adminSession\"",
+        "sql": "CREATE TABLE \"public\".\"adminSession\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"tokenHash\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"adminSession\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"adminSession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.adminUser",
+    "label": "Create table \"adminUser\"",
+    "summary": "Creates table \"adminUser\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "adminUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"adminUser\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"adminUser\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"adminUser\"",
+        "sql": "CREATE TABLE \"public\".\"adminUser\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"passwordHash\" text NOT NULL,\n  \"role\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"adminUser\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"adminUser\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.distributionEvidence",
+    "label": "Create table \"distributionEvidence\"",
+    "summary": "Creates table \"distributionEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "distributionEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"distributionEvidence\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionEvidence\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"distributionEvidence\"",
+        "sql": "CREATE TABLE \"public\".\"distributionEvidence\" (\n  \"capturedAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"imageUrl\" text NOT NULL,\n  \"latitude\" float8 NOT NULL,\n  \"longitude\" float8 NOT NULL,\n  \"submissionId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"distributionEvidence\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionEvidence\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.distributionSubmission",
+    "label": "Create table \"distributionSubmission\"",
+    "summary": "Creates table \"distributionSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "distributionSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"distributionSubmission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionSubmission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"distributionSubmission\"",
+        "sql": "CREATE TABLE \"public\".\"distributionSubmission\" (\n  \"distributionId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"rejectionReason\" text,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"submittedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"verifiedAt\" timestamptz,\n  \"verifiedById\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"distributionSubmission\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionSubmission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.feedCareDistribution",
+    "label": "Create table \"feedCareDistribution\"",
+    "summary": "Creates table \"feedCareDistribution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "feedCareDistribution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"feedCareDistribution\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"feedCareDistribution\"",
+        "sql": "CREATE TABLE \"public\".\"feedCareDistribution\" (\n  \"acceptedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"acceptedById\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"orderId\" text NOT NULL,\n  \"status\" text DEFAULT 'ACCEPTED' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"feedCareDistribution\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.adminSession.adminSession_tokenHash_key",
+    "label": "Add unique constraint on \"adminSession\" (tokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "adminSession_tokenHash_key",
+        "table": "adminSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"adminSession_tokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "adminSession_tokenHash_key",
+          "public",
+          "\"public\".\"adminSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"adminSession_tokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"adminSession\" ADD CONSTRAINT \"adminSession_tokenHash_key\" UNIQUE (\"tokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"adminSession_tokenHash_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "adminSession_tokenHash_key",
+          "public",
+          "\"public\".\"adminSession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.adminUser.adminUser_email_key",
+    "label": "Add unique constraint on \"adminUser\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "adminUser_email_key",
+        "table": "adminUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"adminUser_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "adminUser_email_key",
+          "public",
+          "\"public\".\"adminUser\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"adminUser_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"adminUser\" ADD CONSTRAINT \"adminUser_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"adminUser_email_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "adminUser_email_key",
+          "public",
+          "\"public\".\"adminUser\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.feedCareDistribution.feedCareDistribution_orderId_key",
+    "label": "Add unique constraint on \"feedCareDistribution\" (orderId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "feedCareDistribution_orderId_key",
+        "table": "feedCareDistribution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"feedCareDistribution_orderId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareDistribution_orderId_key",
+          "public",
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"feedCareDistribution_orderId_key\"",
+        "sql": "ALTER TABLE \"public\".\"feedCareDistribution\" ADD CONSTRAINT \"feedCareDistribution_orderId_key\" UNIQUE (\"orderId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"feedCareDistribution_orderId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareDistribution_orderId_key",
+          "public",
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.adminSession.adminSession_userId_idx_a489d58a",
+    "label": "Create index \"adminSession_userId_idx_a489d58a\" on \"adminSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "adminSession_userId_idx_a489d58a",
+        "table": "adminSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"adminSession_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"adminSession_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"adminSession_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"adminSession_userId_idx_a489d58a\" ON \"public\".\"adminSession\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"adminSession_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"adminSession_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.distributionEvidence.distributionEvidence_submissionId_idx_89cd3f4e",
+    "label": "Create index \"distributionEvidence_submissionId_idx_89cd3f4e\" on \"distributionEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "distributionEvidence_submissionId_idx_89cd3f4e",
+        "table": "distributionEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"distributionEvidence_submissionId_idx_89cd3f4e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionEvidence_submissionId_idx_89cd3f4e\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"distributionEvidence_submissionId_idx_89cd3f4e\"",
+        "sql": "CREATE INDEX \"distributionEvidence_submissionId_idx_89cd3f4e\" ON \"public\".\"distributionEvidence\" (\"submissionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"distributionEvidence_submissionId_idx_89cd3f4e\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionEvidence_submissionId_idx_89cd3f4e\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.distributionSubmission.distributionSubmission_distributionId_idx_42af62f2",
+    "label": "Create index \"distributionSubmission_distributionId_idx_42af62f2\" on \"distributionSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "distributionSubmission_distributionId_idx_42af62f2",
+        "table": "distributionSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"distributionSubmission_distributionId_idx_42af62f2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionSubmission_distributionId_idx_42af62f2\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"distributionSubmission_distributionId_idx_42af62f2\"",
+        "sql": "CREATE INDEX \"distributionSubmission_distributionId_idx_42af62f2\" ON \"public\".\"distributionSubmission\" (\"distributionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"distributionSubmission_distributionId_idx_42af62f2\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionSubmission_distributionId_idx_42af62f2\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.distributionSubmission.distributionSubmission_verifiedById_idx_dfd74b37",
+    "label": "Create index \"distributionSubmission_verifiedById_idx_dfd74b37\" on \"distributionSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "distributionSubmission_verifiedById_idx_dfd74b37",
+        "table": "distributionSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"distributionSubmission_verifiedById_idx_dfd74b37\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionSubmission_verifiedById_idx_dfd74b37\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"distributionSubmission_verifiedById_idx_dfd74b37\"",
+        "sql": "CREATE INDEX \"distributionSubmission_verifiedById_idx_dfd74b37\" ON \"public\".\"distributionSubmission\" (\"verifiedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"distributionSubmission_verifiedById_idx_dfd74b37\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"distributionSubmission_verifiedById_idx_dfd74b37\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.feedCareDistribution.feedCareDistribution_acceptedById_idx_718fa3c6",
+    "label": "Create index \"feedCareDistribution_acceptedById_idx_718fa3c6\" on \"feedCareDistribution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "feedCareDistribution_acceptedById_idx_718fa3c6",
+        "table": "feedCareDistribution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"feedCareDistribution_acceptedById_idx_718fa3c6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareDistribution_acceptedById_idx_718fa3c6\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"feedCareDistribution_acceptedById_idx_718fa3c6\"",
+        "sql": "CREATE INDEX \"feedCareDistribution_acceptedById_idx_718fa3c6\" ON \"public\".\"feedCareDistribution\" (\"acceptedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"feedCareDistribution_acceptedById_idx_718fa3c6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareDistribution_acceptedById_idx_718fa3c6\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.adminSession.adminSession_userId_fkey",
+    "label": "Add foreign key \"adminSession_userId_fkey\" on \"adminSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "adminSession_userId_fkey",
+        "table": "adminSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"adminSession_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "adminSession_userId_fkey",
+          "public",
+          "\"public\".\"adminSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"adminSession_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"adminSession\"\nADD CONSTRAINT \"adminSession_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"adminUser\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"adminSession_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "adminSession_userId_fkey",
+          "public",
+          "\"public\".\"adminSession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.distributionEvidence.distributionEvidence_submissionId_fkey",
+    "label": "Add foreign key \"distributionEvidence_submissionId_fkey\" on \"distributionEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "distributionEvidence_submissionId_fkey",
+        "table": "distributionEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"distributionEvidence_submissionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "distributionEvidence_submissionId_fkey",
+          "public",
+          "\"public\".\"distributionEvidence\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"distributionEvidence_submissionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"distributionEvidence\"\nADD CONSTRAINT \"distributionEvidence_submissionId_fkey\"\nFOREIGN KEY (\"submissionId\")\nREFERENCES \"public\".\"distributionSubmission\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"distributionEvidence_submissionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "distributionEvidence_submissionId_fkey",
+          "public",
+          "\"public\".\"distributionEvidence\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.distributionSubmission.distributionSubmission_distributionId_fkey",
+    "label": "Add foreign key \"distributionSubmission_distributionId_fkey\" on \"distributionSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "distributionSubmission_distributionId_fkey",
+        "table": "distributionSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"distributionSubmission_distributionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "distributionSubmission_distributionId_fkey",
+          "public",
+          "\"public\".\"distributionSubmission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"distributionSubmission_distributionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"distributionSubmission\"\nADD CONSTRAINT \"distributionSubmission_distributionId_fkey\"\nFOREIGN KEY (\"distributionId\")\nREFERENCES \"public\".\"feedCareDistribution\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"distributionSubmission_distributionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "distributionSubmission_distributionId_fkey",
+          "public",
+          "\"public\".\"distributionSubmission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.distributionSubmission.distributionSubmission_verifiedById_fkey",
+    "label": "Add foreign key \"distributionSubmission_verifiedById_fkey\" on \"distributionSubmission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "distributionSubmission_verifiedById_fkey",
+        "table": "distributionSubmission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"distributionSubmission_verifiedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "distributionSubmission_verifiedById_fkey",
+          "public",
+          "\"public\".\"distributionSubmission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"distributionSubmission_verifiedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"distributionSubmission\"\nADD CONSTRAINT \"distributionSubmission_verifiedById_fkey\"\nFOREIGN KEY (\"verifiedById\")\nREFERENCES \"public\".\"adminUser\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"distributionSubmission_verifiedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "distributionSubmission_verifiedById_fkey",
+          "public",
+          "\"public\".\"distributionSubmission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.feedCareDistribution.feedCareDistribution_orderId_fkey",
+    "label": "Add foreign key \"feedCareDistribution_orderId_fkey\" on \"feedCareDistribution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "feedCareDistribution_orderId_fkey",
+        "table": "feedCareDistribution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"feedCareDistribution_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareDistribution_orderId_fkey",
+          "public",
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"feedCareDistribution_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"feedCareDistribution\"\nADD CONSTRAINT \"feedCareDistribution_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"feedCareOrder\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"feedCareDistribution_orderId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareDistribution_orderId_fkey",
+          "public",
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.feedCareDistribution.feedCareDistribution_acceptedById_fkey",
+    "label": "Add foreign key \"feedCareDistribution_acceptedById_fkey\" on \"feedCareDistribution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "feedCareDistribution_acceptedById_fkey",
+        "table": "feedCareDistribution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"feedCareDistribution_acceptedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareDistribution_acceptedById_fkey",
+          "public",
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"feedCareDistribution_acceptedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"feedCareDistribution\"\nADD CONSTRAINT \"feedCareDistribution_acceptedById_fkey\"\nFOREIGN KEY (\"acceptedById\")\nREFERENCES \"public\".\"adminUser\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"feedCareDistribution_acceptedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareDistribution_acceptedById_fkey",
+          "public",
+          "\"public\".\"feedCareDistribution\""
+        ]
+      }
+    ]
+  }
+]

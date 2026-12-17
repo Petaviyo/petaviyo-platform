@@ -1,0 +1,173 @@
+/* Viyo’s Marketplace bergaya e-commerce: banner, kategori, Untukmu, tab urutan.
+   Kartu hewan ada di sidebar (#pv-side). Garis tebal + bayangan geser tetap mengikuti gaya Petaviyo. */
+
+/* banner */
+.pv-promo{margin-bottom:14px}
+.pv-carousel{position:relative;min-width:0;border:3px solid var(--ink);border-radius:26px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;background:#fff}
+.pv-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pv-slides::-webkit-scrollbar{display:none}
+.pv-slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:250px;color:var(--ink)}
+.pv-slide.peach{background:#ffe0c2}.pv-slide.mint{background:#cff5e3}.pv-slide.sage{background:#ddebcf}
+.pv-slide-copy{display:grid;align-content:center;gap:8px;padding:24px 10px 40px 28px}
+.pv-slide-copy span{font-size:12px;font-weight:800;justify-self:start;padding:3px 10px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.pv-slide-copy h2{margin:0;font:400 clamp(24px,2.6vw,34px)/1.05 'Lilita One',Nunito,sans-serif}
+.pv-slide-copy p{margin:0;font-weight:700;color:#3f5e5b;font-size:14px;max-width:360px}
+.pv-slide-copy button{justify-self:start;margin-top:4px;border:2.5px solid var(--ink);border-radius:999px;background:#f4b66d;color:var(--ink);font:800 14px/1 Nunito,system-ui,sans-serif;padding:11px 18px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.pv-slide-media{position:relative;min-width:0}
+.pv-slide-media img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-slide-media.is-video img{filter:saturate(.85) brightness(.92)}
+.pv-play{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.pv-play::after{content:"";position:absolute;left:25px;top:18px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent var(--ink)}
+.pv-slide-media em{position:absolute;left:12px;bottom:12px;font-style:normal;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fff;border:2px solid var(--ink)}
+.pv-dots{position:absolute;left:28px;bottom:14px;display:flex;gap:6px}
+.pv-dots button{width:10px;height:10px;padding:0;border-radius:999px;border:2px solid var(--ink);background:#fff;cursor:pointer;transition:width .2s}
+.pv-dots button[aria-pressed="true"]{width:26px;background:var(--ink)}
+
+/* kategori ala e-commerce */
+
+/* Untukmu */
+.pv-foryou{margin-bottom:20px;padding:16px;background:#fff8ea;border:3px solid var(--ink);border-radius:22px;box-shadow:3px 3px 0 var(--ink)}
+.pv-foryou header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pv-foryou h2{margin:0;font:400 22px/1.1 'Lilita One',Nunito,sans-serif;color:var(--ink)}
+.pv-foryou header span{font-size:12.5px;font-weight:700;color:#5c7472}
+.pv-foryou .pv-mini{border:2.5px solid var(--ink);border-radius:16px;background:#fff}
+
+/* tab urutan pengganti dropdown */
+.pv-tabs{display:flex;gap:6px;margin-left:auto;padding:4px;border:2.5px solid var(--ink);border-radius:999px;background:#fff}
+.pv-tabs button{border:0;border-radius:999px;background:none;color:var(--ink);font:800 13px/1 Nunito,system-ui,sans-serif;padding:9px 14px;cursor:pointer}
+.pv-tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+body[data-view=shop] .catalog-heading{align-items:center}
+
+/* kartu produk e-commerce: ringkas, tetap bergaris */
+body[data-view=shop] .product-grid,body[data-view=favorites] .product-grid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+body[data-view=shop] .product-card,body[data-view=favorites] .product-card{border:2.5px solid #064e4b;border-radius:18px;box-shadow:3px 3px 0 #064e4b;transition:transform .15s}
+body[data-view=shop] .product-card:hover,body[data-view=favorites] .product-card:hover{transform:translateY(-3px)}
+body[data-view=shop] .product-card.fit-warn,body[data-view=favorites] .product-card.fit-warn{opacity:.72}
+
+/* sidebar: kartu hewan */
+.pv-side{display:grid;gap:10px;margin-bottom:16px;padding:14px;background:#fff8ea;border:3px solid var(--ink);border-radius:22px;box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+.pv-side .pv-pet-switch{display:flex;gap:6px;flex-wrap:wrap}
+.pv-side .pv-pet-switch button{display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--ink);font-size:10.5px;font-weight:800;cursor:pointer;opacity:.6;padding:0}
+.pv-side .pv-pet-switch button[aria-pressed="true"]{opacity:1}
+.pv-side .pv-pet-switch .pv-avatar{width:36px;height:36px;font-size:15px;border:2px solid var(--ink)}
+.pv-side .pv-pet-switch button[aria-pressed="true"] .pv-avatar{box-shadow:0 0 0 3px #f4b66d}
+.pv-side .pv-pet-add .pv-avatar{background:transparent;border-style:dashed}
+.pv-side-head small{display:block;font-size:11px;font-weight:800;color:#5c7472}
+.pv-side-head strong{display:block;font:400 24px/1.05 'Lilita One',Nunito,sans-serif}
+.pv-side-head span{font-size:12px;font-weight:700;color:#3f5e5b}
+.pv-den-bowl{display:flex;align-items:center;gap:8px;padding:8px 10px;border:2.5px solid #064e4b;border-radius:16px;background:#fff;color:#064e4b}
+.pv-den-bowl svg{width:54px;flex:none}
+.pv-den-bowl small{display:block;font-size:11px;font-weight:800;color:#5c7472}
+.pv-den-bowl b{font-size:13.5px}
+.pv-den-bowl.low{background:#ffe7dc}.pv-den-bowl.low b{color:#a3401a}
+.pv-side .pv-needs{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+.pv-side .pv-need{display:grid;gap:6px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:#fff;min-height:0;box-shadow:none}
+.pv-side .pv-need.urgent{background:#ffe0d2}
+.pv-side .pv-need strong{font-size:13px;line-height:1.25}
+.pv-side .pv-need small{font-size:11.5px}
+.pv-side .pv-need button{justify-self:start;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:800 12px/1 Nunito,system-ui,sans-serif;padding:6px 11px;cursor:pointer}
+.pv-side .pv-toggle{font-size:12.5px}
+.pv-side-edit{border:2px dashed var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:800 12.5px/1 Nunito,system-ui,sans-serif;padding:8px;cursor:pointer}
+.pv-side-empty img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;border:2.5px solid var(--ink)}
+.pv-side-empty strong{font:400 20px/1.1 'Lilita One',Nunito,sans-serif}
+.pv-side-empty span{font-size:12.5px;font-weight:700;color:#3f5e5b;line-height:1.45}
+.pv-mob-pet{display:none}
+
+@media(max-width:760px){
+ .pv-mob-pet{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:12px;padding:8px 14px 8px 8px;background:#fff8ea;border:2.5px solid var(--ink);border-radius:999px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+ .pv-mob-pet span:not(.pv-avatar){flex:1;display:grid}
+ .pv-mob-pet small{font-size:11px;font-weight:800;color:#5c7472}.pv-mob-pet b{font-size:14px}
+ .pv-mob-pet em{font-style:normal;font-weight:800;font-size:12px}
+ .pv-mob-pet .pv-avatar{width:36px;height:36px;font-size:15px}
+ .pv-slide{grid-template-columns:1fr;min-height:0}
+ .pv-slide-media{order:-1;height:150px}
+ .pv-slide-copy{padding:14px 16px 40px}
+ .pv-dots{left:16px}
+ .pv-tabs{margin-left:0;overflow-x:auto;max-width:100%}
+ body[data-view=shop] .product-grid,body[data-view=favorites] .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+.pv-tabs button{white-space:nowrap}
+
+/* ---------- Revisi: susunan beranda e-commerce ---------- */
+.pv-slide.sun{background:#fff0b3}
+.pv-slide{min-height:280px}
+/* pintasan */
+.pv-quick{--ink:#064e4b;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.pv-quick button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:800 13px/1.2 Nunito,system-ui,sans-serif;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.pv-quick button:hover{transform:translateY(-2px);box-shadow:3px 3px 0 var(--ink)}
+.pv-quick span{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--c);border:2px solid var(--ink)}
+.pv-quick svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* blok umum */
+.pv-block{--ink:#064e4b;margin-bottom:18px;padding:16px 18px 18px;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);color:var(--ink)}
+.pv-block-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}
+.pv-block-head h2{margin:0;display:flex;align-items:center;gap:8px;font:400 22px/1.1 'Lilita One',Nunito,sans-serif}
+.pv-block-head>span{font-size:12.5px;font-weight:700;color:#5c7472}
+.pv-see{margin-left:auto;border:2px solid var(--ink);border-radius:999px;background:#ffb35c;color:var(--ink);font:800 12.5px/1 Nunito,system-ui,sans-serif;padding:7px 13px;cursor:pointer}
+.pv-block .pv-rail-track{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.pv-block .pv-mini{flex:0 0 150px;scroll-snap-align:start;border:2px solid var(--ink);border-radius:16px;background:#fffaf1}
+.pv-foryou{background:#fff8ea}
+/* kartu kategori */
+.pv-catcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pv-catcard{display:flex;flex-direction:column;gap:10px;padding:14px;border:2.5px solid var(--ink);border-radius:18px;background:var(--c)}
+.pv-catcard h3{margin:0;font:400 18px/1.1 'Lilita One',Nunito,sans-serif}
+.pv-catcard p{margin:4px 0 0;font-size:12px;font-weight:700;line-height:1.4;color:#3f5e5b;min-height:3.2em}
+.pv-catcard-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-catcard-grid button{display:grid;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.pv-catcard-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid var(--ink);background:#fff;transition:transform .15s}
+.pv-catcard-grid button:hover img{transform:translateY(-2px) rotate(-1.5deg)}
+.pv-catcard-grid span{font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv-catcard-more{margin-top:auto;align-self:flex-start;border:0;background:none;color:#a0612b;font:800 12.5px/1 Nunito,system-ui,sans-serif;padding:4px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* stok terbatas */
+.pv-limited{background:linear-gradient(180deg,#ffe0c2 0 62px,#fff 62px)}
+.pv-flame{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#f47b20;border:2px solid var(--ink)}
+.pv-lim{flex:0 0 150px;display:grid;gap:6px;padding:8px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;scroll-snap-align:start}
+.pv-lim img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.pv-lim strong{font-size:15px;color:#c2410c}
+.pv-lim-bar{position:relative;display:block;height:18px;border-radius:999px;background:#ffe0d2;overflow:hidden;border:1.5px solid #f47b20}
+.pv-lim-bar i{position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,#ffb35c,#f47b20)}
+.pv-lim-bar em{position:relative;display:block;text-align:center;font-style:normal;font-size:10.5px;font-weight:800;line-height:15px;color:#fff;text-shadow:0 1px 0 #a0612b}
+.pv-lim small{font-size:11px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* pencarian populer */
+.pv-popular-list{display:flex;flex-wrap:wrap;gap:8px}
+.pv-popular-list button{border:2px solid var(--ink);border-radius:999px;background:#fffaf1;color:var(--ink);font:800 13px/1 Nunito,system-ui,sans-serif;padding:9px 14px;cursor:pointer}
+.pv-popular-list button::before{content:"⌕ ";color:#f47b20}
+.pv-popular-list button:hover{background:#ffe0c2}
+
+/* ---------- grid produk yang rapi ---------- */
+body[data-view=shop] .pv-shop-body .product-grid,body[data-view=favorites] .pv-shop-body .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+body[data-view=shop] .product-card,body[data-view=favorites] .product-card{display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden;background:#fff}
+body[data-view=shop] .product-card .product-image,body[data-view=favorites] .product-card .product-image{margin:0;border-radius:0;border-bottom:2px solid #064e4b}
+body[data-view=shop] .product-card .product-image img,body[data-view=favorites] .product-card .product-image img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+body[data-view=shop] .product-card .product-body,body[data-view=favorites] .product-card .product-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:12px 12px 14px}
+body[data-view=shop] .product-card .product-name,body[data-view=favorites] .product-card .product-name{font-size:15px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
+body[data-view=shop] .product-card .product-price,body[data-view=favorites] .product-card .product-price{margin:2px 0 0;font-size:19px}
+body[data-view=shop] .product-card .product-meta,body[data-view=favorites] .product-card .product-meta{margin:0}
+body[data-view=shop] .product-card .product-buy,body[data-view=favorites] .product-card .product-buy{margin-top:auto}
+body[data-view=shop] .product-card .product-category,body[data-view=favorites] .product-card .product-category{margin:0}
+
+@media(max-width:1100px){.pv-quick{grid-template-columns:repeat(3,minmax(0,1fr))}.pv-catcards{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-view=shop] .pv-shop-body .product-grid,body[data-view=favorites] .pv-shop-body .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .pv-quick{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;margin-bottom:14px}
+ .pv-quick button{flex:0 0 92px;flex-direction:column;text-align:center;font-size:11.5px;padding:10px 6px}
+ .pv-block{padding:12px;border-radius:18px;box-shadow:3px 3px 0 var(--ink)}
+ .pv-block-head h2{font-size:19px}
+ .pv-catcards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
+ .pv-catcard{flex:0 0 78%;scroll-snap-align:start}
+ .pv-limited{background:linear-gradient(180deg,#ffe0c2 0 54px,#fff 54px)}
+ .pv-lim,.pv-block .pv-mini{flex-basis:128px}
+ .pv-slide{min-height:0}
+ body[data-view=shop] .pv-shop-body .product-grid,body[data-view=favorites] .pv-shop-body .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ body[data-view=shop] .product-card .product-name,body[data-view=favorites] .product-card .product-name{font-size:13.5px}
+ body[data-view=shop] .product-card .product-price,body[data-view=favorites] .product-card .product-price{font-size:16px}
+}
+/* grid produk memakai lebar penuh (ringkasan keranjang sudah tidak di sini) */
+body[data-view=shop] .pv-shop-body,body[data-view=favorites] .pv-shop-body{display:block}
+/* kartu kategori dengan sedikit produk: gambar lebih besar, tidak menyisakan ruang kosong */
+.pv-catcard[data-n="1"] .pv-catcard-grid{grid-template-columns:1fr}
+.pv-catcard[data-n="2"] .pv-catcard-grid{grid-template-columns:1fr}
+.pv-catcard[data-n="2"] .pv-catcard-grid button{grid-template-columns:72px 1fr;align-items:center;gap:10px}
+.pv-catcard[data-n="2"] .pv-catcard-grid img{width:72px}
+.pv-catcard[data-n="2"] .pv-catcard-grid span{font-size:12.5px}
+.pv-catcard[data-n="1"] .pv-catcard-grid img{aspect-ratio:4/3}
+.pv-catcard[data-n="1"] .pv-catcard-grid span{font-size:12.5px}
+@media(max-width:760px){body[data-view=shop] .catalog-heading{flex-wrap:wrap;row-gap:8px}body[data-view=shop] .catalog-heading h2{white-space:nowrap}body[data-view=shop] .pv-tabs{order:3;flex:1 1 100%;justify-content:space-between}body[data-view=shop] .pv-tabs button{flex:1}}

@@ -1,0 +1,206 @@
+[
+  {
+    "id": "table.donorSession",
+    "label": "Create table \"donorSession\"",
+    "summary": "Creates table \"donorSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "donorSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"donorSession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donorSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"donorSession\"",
+        "sql": "CREATE TABLE \"public\".\"donorSession\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"donorId\" text NOT NULL,\n  \"expiresAt\" timestamptz NOT NULL,\n  \"id\" text NOT NULL,\n  \"tokenHash\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"donorSession\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donorSession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.donor.passwordHash",
+    "label": "Add column \"passwordHash\" to \"donor\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "passwordHash",
+        "table": "donor"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"passwordHash\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor",
+          "passwordHash"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"passwordHash\"",
+        "sql": "ALTER TABLE \"public\".\"donor\" ADD COLUMN \"passwordHash\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"passwordHash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "donor",
+          "passwordHash"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.donorSession.donorSession_tokenHash_key",
+    "label": "Add unique constraint on \"donorSession\" (tokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "donorSession_tokenHash_key",
+        "table": "donorSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"donorSession_tokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donorSession_tokenHash_key",
+          "public",
+          "\"public\".\"donorSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"donorSession_tokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"donorSession\" ADD CONSTRAINT \"donorSession_tokenHash_key\" UNIQUE (\"tokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"donorSession_tokenHash_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donorSession_tokenHash_key",
+          "public",
+          "\"public\".\"donorSession\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.donorSession.donorSession_donorId_idx_e0e8e1e7",
+    "label": "Create index \"donorSession_donorId_idx_e0e8e1e7\" on \"donorSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "donorSession_donorId_idx_e0e8e1e7",
+        "table": "donorSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"donorSession_donorId_idx_e0e8e1e7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donorSession_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"donorSession_donorId_idx_e0e8e1e7\"",
+        "sql": "CREATE INDEX \"donorSession_donorId_idx_e0e8e1e7\" ON \"public\".\"donorSession\" (\"donorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"donorSession_donorId_idx_e0e8e1e7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"donorSession_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.donorSession.donorSession_donorId_fkey",
+    "label": "Add foreign key \"donorSession_donorId_fkey\" on \"donorSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "donorSession_donorId_fkey",
+        "table": "donorSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"donorSession_donorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donorSession_donorId_fkey",
+          "public",
+          "\"public\".\"donorSession\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"donorSession_donorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"donorSession\"\nADD CONSTRAINT \"donorSession_donorId_fkey\"\nFOREIGN KEY (\"donorId\")\nREFERENCES \"public\".\"donor\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"donorSession_donorId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "donorSession_donorId_fkey",
+          "public",
+          "\"public\".\"donorSession\""
+        ]
+      }
+    ]
+  }
+]

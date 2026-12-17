@@ -1,0 +1,731 @@
+[
+  {
+    "id": "table.marketplaceOrder",
+    "label": "Create table \"marketplaceOrder\"",
+    "summary": "Creates table \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"marketplaceOrder\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"marketplaceOrder\"",
+        "sql": "CREATE TABLE \"public\".\"marketplaceOrder\" (\n  \"address\" text NOT NULL,\n  \"city\" text NOT NULL,\n  \"courierCode\" text NOT NULL,\n  \"courierName\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"donorId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"orderNumber\" text NOT NULL,\n  \"phone\" text NOT NULL,\n  \"postalCode\" text NOT NULL,\n  \"province\" text NOT NULL,\n  \"recipientName\" text NOT NULL,\n  \"shippingFee\" numeric NOT NULL,\n  \"status\" text DEFAULT 'PENDING_PAYMENT' NOT NULL,\n  \"subtotal\" numeric NOT NULL,\n  \"totalAmount\" numeric NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"marketplaceOrder\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.marketplaceOrderItem",
+    "label": "Create table \"marketplaceOrderItem\"",
+    "summary": "Creates table \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"marketplaceOrderItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"marketplaceOrderItem\"",
+        "sql": "CREATE TABLE \"public\".\"marketplaceOrderItem\" (\n  \"id\" text NOT NULL,\n  \"itemCode\" text NOT NULL,\n  \"itemId\" text,\n  \"itemName\" text NOT NULL,\n  \"orderId\" text NOT NULL,\n  \"ownerId\" text,\n  \"ownerType\" text NOT NULL,\n  \"quantity\" int4 NOT NULL,\n  \"unitPrice\" numeric NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"marketplaceOrderItem\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.marketplacePayment",
+    "label": "Create table \"marketplacePayment\"",
+    "summary": "Creates table \"marketplacePayment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "marketplacePayment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"marketplacePayment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplacePayment\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"marketplacePayment\"",
+        "sql": "CREATE TABLE \"public\".\"marketplacePayment\" (\n  \"amount\" numeric NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"method\" text DEFAULT 'UNSELECTED' NOT NULL,\n  \"orderId\" text NOT NULL,\n  \"paidAt\" timestamptz,\n  \"proofUrl\" text,\n  \"rejectionReason\" text,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"verifiedAt\" timestamptz,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"marketplacePayment\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplacePayment\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.productReview",
+    "label": "Create table \"productReview\"",
+    "summary": "Creates table \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"productReview\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"productReview\"",
+        "sql": "CREATE TABLE \"public\".\"productReview\" (\n  \"comment\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"donorId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"itemId\" text NOT NULL,\n  \"rating\" int4 NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"productReview\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.marketplaceOrder.marketplaceOrder_orderNumber_key",
+    "label": "Add unique constraint on \"marketplaceOrder\" (orderNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "marketplaceOrder_orderNumber_key",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"marketplaceOrder_orderNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrder_orderNumber_key",
+          "public",
+          "\"public\".\"marketplaceOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"marketplaceOrder_orderNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrder\" ADD CONSTRAINT \"marketplaceOrder_orderNumber_key\" UNIQUE (\"orderNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"marketplaceOrder_orderNumber_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrder_orderNumber_key",
+          "public",
+          "\"public\".\"marketplaceOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.marketplacePayment.marketplacePayment_orderId_key",
+    "label": "Add unique constraint on \"marketplacePayment\" (orderId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "marketplacePayment_orderId_key",
+        "table": "marketplacePayment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"marketplacePayment_orderId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplacePayment_orderId_key",
+          "public",
+          "\"public\".\"marketplacePayment\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"marketplacePayment_orderId_key\"",
+        "sql": "ALTER TABLE \"public\".\"marketplacePayment\" ADD CONSTRAINT \"marketplacePayment_orderId_key\" UNIQUE (\"orderId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"marketplacePayment_orderId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplacePayment_orderId_key",
+          "public",
+          "\"public\".\"marketplacePayment\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.productReview.productReview_donorId_itemId_key",
+    "label": "Add unique constraint on \"productReview\" (donorId, itemId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "productReview_donorId_itemId_key",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"productReview_donorId_itemId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_donorId_itemId_key",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"productReview_donorId_itemId_key\"",
+        "sql": "ALTER TABLE \"public\".\"productReview\" ADD CONSTRAINT \"productReview_donorId_itemId_key\" UNIQUE (\"donorId\", \"itemId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"productReview_donorId_itemId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_donorId_itemId_key",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.marketplaceOrder.marketplaceOrder_donorId_idx_e0e8e1e7",
+    "label": "Create index \"marketplaceOrder_donorId_idx_e0e8e1e7\" on \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "marketplaceOrder_donorId_idx_e0e8e1e7",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"marketplaceOrder_donorId_idx_e0e8e1e7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrder_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"marketplaceOrder_donorId_idx_e0e8e1e7\"",
+        "sql": "CREATE INDEX \"marketplaceOrder_donorId_idx_e0e8e1e7\" ON \"public\".\"marketplaceOrder\" (\"donorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"marketplaceOrder_donorId_idx_e0e8e1e7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrder_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.marketplaceOrderItem.marketplaceOrderItem_itemId_idx_41357140",
+    "label": "Create index \"marketplaceOrderItem_itemId_idx_41357140\" on \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "marketplaceOrderItem_itemId_idx_41357140",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"marketplaceOrderItem_itemId_idx_41357140\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem_itemId_idx_41357140\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"marketplaceOrderItem_itemId_idx_41357140\"",
+        "sql": "CREATE INDEX \"marketplaceOrderItem_itemId_idx_41357140\" ON \"public\".\"marketplaceOrderItem\" (\"itemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"marketplaceOrderItem_itemId_idx_41357140\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem_itemId_idx_41357140\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.marketplaceOrderItem.marketplaceOrderItem_orderId_idx_d284871b",
+    "label": "Create index \"marketplaceOrderItem_orderId_idx_d284871b\" on \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "marketplaceOrderItem_orderId_idx_d284871b",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"marketplaceOrderItem_orderId_idx_d284871b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem_orderId_idx_d284871b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"marketplaceOrderItem_orderId_idx_d284871b\"",
+        "sql": "CREATE INDEX \"marketplaceOrderItem_orderId_idx_d284871b\" ON \"public\".\"marketplaceOrderItem\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"marketplaceOrderItem_orderId_idx_d284871b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem_orderId_idx_d284871b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.productReview.productReview_donorId_idx_e0e8e1e7",
+    "label": "Create index \"productReview_donorId_idx_e0e8e1e7\" on \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "productReview_donorId_idx_e0e8e1e7",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"productReview_donorId_idx_e0e8e1e7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"productReview_donorId_idx_e0e8e1e7\"",
+        "sql": "CREATE INDEX \"productReview_donorId_idx_e0e8e1e7\" ON \"public\".\"productReview\" (\"donorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"productReview_donorId_idx_e0e8e1e7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.productReview.productReview_itemId_idx_41357140",
+    "label": "Create index \"productReview_itemId_idx_41357140\" on \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "productReview_itemId_idx_41357140",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"productReview_itemId_idx_41357140\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview_itemId_idx_41357140\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"productReview_itemId_idx_41357140\"",
+        "sql": "CREATE INDEX \"productReview_itemId_idx_41357140\" ON \"public\".\"productReview\" (\"itemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"productReview_itemId_idx_41357140\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview_itemId_idx_41357140\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.marketplaceOrder.marketplaceOrder_donorId_fkey",
+    "label": "Add foreign key \"marketplaceOrder_donorId_fkey\" on \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "marketplaceOrder_donorId_fkey",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"marketplaceOrder_donorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrder_donorId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrder\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"marketplaceOrder_donorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrder\"\nADD CONSTRAINT \"marketplaceOrder_donorId_fkey\"\nFOREIGN KEY (\"donorId\")\nREFERENCES \"public\".\"donor\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"marketplaceOrder_donorId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrder_donorId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrder\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.marketplaceOrderItem.marketplaceOrderItem_orderId_fkey",
+    "label": "Add foreign key \"marketplaceOrderItem_orderId_fkey\" on \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "marketplaceOrderItem_orderId_fkey",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"marketplaceOrderItem_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrderItem_orderId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"marketplaceOrderItem_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrderItem\"\nADD CONSTRAINT \"marketplaceOrderItem_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"marketplaceOrder\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"marketplaceOrderItem_orderId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrderItem_orderId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.marketplaceOrderItem.marketplaceOrderItem_itemId_fkey",
+    "label": "Add foreign key \"marketplaceOrderItem_itemId_fkey\" on \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "marketplaceOrderItem_itemId_fkey",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"marketplaceOrderItem_itemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrderItem_itemId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"marketplaceOrderItem_itemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrderItem\"\nADD CONSTRAINT \"marketplaceOrderItem_itemId_fkey\"\nFOREIGN KEY (\"itemId\")\nREFERENCES \"public\".\"item\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"marketplaceOrderItem_itemId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrderItem_itemId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.marketplacePayment.marketplacePayment_orderId_fkey",
+    "label": "Add foreign key \"marketplacePayment_orderId_fkey\" on \"marketplacePayment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "marketplacePayment_orderId_fkey",
+        "table": "marketplacePayment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"marketplacePayment_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplacePayment_orderId_fkey",
+          "public",
+          "\"public\".\"marketplacePayment\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"marketplacePayment_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"marketplacePayment\"\nADD CONSTRAINT \"marketplacePayment_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"marketplaceOrder\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"marketplacePayment_orderId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplacePayment_orderId_fkey",
+          "public",
+          "\"public\".\"marketplacePayment\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.productReview.productReview_donorId_fkey",
+    "label": "Add foreign key \"productReview_donorId_fkey\" on \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "productReview_donorId_fkey",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"productReview_donorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_donorId_fkey",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"productReview_donorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"productReview\"\nADD CONSTRAINT \"productReview_donorId_fkey\"\nFOREIGN KEY (\"donorId\")\nREFERENCES \"public\".\"donor\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"productReview_donorId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_donorId_fkey",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.productReview.productReview_itemId_fkey",
+    "label": "Add foreign key \"productReview_itemId_fkey\" on \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "productReview_itemId_fkey",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"productReview_itemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_itemId_fkey",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"productReview_itemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"productReview\"\nADD CONSTRAINT \"productReview_itemId_fkey\"\nFOREIGN KEY (\"itemId\")\nREFERENCES \"public\".\"item\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"productReview_itemId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_itemId_fkey",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ]
+  }
+]

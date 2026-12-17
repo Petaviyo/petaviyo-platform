@@ -1,0 +1,6 @@
+.page-return{margin:0 0 17px}
+.page-return button{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:6px 13px 6px 7px;border:2px solid #064e4b;border-radius:999px;background:#f8f5ec;color:#064e4b;font:900 13px Nunito,Arial,sans-serif;cursor:pointer;box-shadow:2px 3px 0 #064e4b}
+.page-return button>span:first-child{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ddebcf;font-size:20px;line-height:1}
+.page-return button:hover{background:#ddebcf}
+.page-return button:focus-visible{outline:3px solid #f4b66d;outline-offset:3px}
+@media(max-width:760px){.page-return{margin-bottom:13px}.page-return button{min-height:39px}}

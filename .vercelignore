@@ -1,0 +1,11 @@
+.env*
+node_modules
+public
+apps/api/dist
+*.test.mjs
+bootstrap-database.mjs
+dev-server.mjs
+*.tgz
+screenshots-ui
+.upstream-cache
+*.tsbuildinfo

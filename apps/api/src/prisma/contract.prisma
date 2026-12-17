@@ -1,0 +1,334 @@
+// use prisma-8
+
+model Donor {
+  id           String   @id @default(uuid())
+  phone        String   @unique
+  name         String
+  email        String?
+  passwordHash String?
+  accountId    String?
+
+  orders              FeedCareOrder[]
+  cart                Cart?
+  sessions            DonorSession[]
+  marketplaceOrders   MarketplaceOrder[]
+  productReviews      ProductReview[]
+
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+}
+
+model DonorSession {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  donorId   String
+  donor     Donor    @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  expiresAt TimestamptzString
+  createdAt TimestamptzString @default(now())
+
+  @@index([donorId])
+}
+
+model FeedCarePackage {
+  id          String   @id @default(uuid())
+  name        String
+  meals       Int
+  price       Int
+  description String?
+  isActive    Boolean  @default(true)
+
+  orders      FeedCareOrder[]
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+}
+
+model FeedCareOrder {
+  id             String   @id @default(uuid())
+  orderNumber    String   @unique
+
+  donor          Donor          @relation(fields: [donorId], references: [id])
+  donorId        String
+
+  package        FeedCarePackage? @relation(fields: [packageId], references: [id])
+  packageId      String?
+
+  item           Item?    @relation(fields: [itemId], references: [id])
+  itemId         String?
+
+  quantity       Int      @default(1)
+  mealsPurchased Int?
+  totalAmount    Decimal
+
+  status         String   @default("PENDING")
+
+  payment        Payment?
+  distribution   FeedCareDistribution?
+
+  createdAt      TimestamptzString @default(now())
+  updatedAt      temporal.updatedAtString()
+}
+
+model AdminUser {
+  id                     String   @id @default(uuid())
+  name                   String
+  email                  String   @unique
+  passwordHash           String
+  role                   String
+  isActive               Boolean  @default(true)
+  sessions               AdminSession[]
+  acceptedDistributions  FeedCareDistribution[] @relation("DistributionAcceptor")
+  verifiedSubmissions    DistributionSubmission[] @relation("SubmissionVerifier")
+
+  createdAt              TimestamptzString @default(now())
+  updatedAt              temporal.updatedAtString()
+}
+
+model AdminSession {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt TimestamptzString
+
+  createdAt TimestamptzString @default(now())
+
+  @@index([userId])
+}
+
+model FeedCareDistribution {
+  id           String   @id @default(uuid())
+  orderId      String   @unique
+  order        FeedCareOrder @relation(fields: [orderId], references: [id])
+  status       String   @default("ACCEPTED")
+  acceptedById String
+  acceptedBy   AdminUser @relation("DistributionAcceptor", fields: [acceptedById], references: [id])
+  acceptedAt   TimestamptzString @default(now())
+  submissions  DistributionSubmission[]
+}
+
+model DistributionSubmission {
+  id              String   @id @default(uuid())
+  distributionId  String
+  distribution    FeedCareDistribution @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+  status          String   @default("PENDING")
+  submittedAt     TimestamptzString @default(now())
+  verifiedById    String?
+  verifiedBy      AdminUser? @relation("SubmissionVerifier", fields: [verifiedById], references: [id])
+  verifiedAt      TimestamptzString?
+  rejectionReason String?
+  evidence        DistributionEvidence[]
+
+  @@index([distributionId])
+}
+
+model DistributionEvidence {
+  id           String   @id @default(uuid())
+  submissionId String
+  submission   DistributionSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  imageUrl     String
+  latitude     Float
+  longitude    Float
+  capturedAt   TimestamptzString
+
+  @@index([submissionId])
+}
+
+model Payment {
+  id              String   @id @default(uuid())
+
+  order          FeedCareOrder @relation(fields: [orderId], references: [id])
+  orderId        String   @unique
+
+  amount          Decimal
+  paidAmount      Decimal?
+  method          String
+  status          String   @default("PENDING")
+
+  proofUrl        String?
+  rejectionReason String?
+
+  paidAt          TimestamptzString?
+  verifiedAt      TimestamptzString?
+
+  createdAt       TimestamptzString @default(now())
+  updatedAt       temporal.updatedAtString()
+}
+
+
+model Category {
+  id            String        @id @default(uuid())
+  name          String
+  description   String?
+  isActive      Boolean       @default(true)
+
+  subcategories Subcategory[]
+  items         Item[]
+
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
+}
+
+model Subcategory {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+
+  category    Category @relation(fields: [categoryId], references: [id])
+  categoryId  String
+
+  items       Item[]
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+}
+
+model Item {
+  id             String   @id @default(uuid())
+  itemCode       String   @unique
+  name           String
+  itemType       String   @default("PRODUCT")
+  description    String?
+  price          Decimal      @default(0)
+  stock          Int      @default(0)
+  imageUrl       String?
+  isActive       Boolean  @default(true)
+  isFeedCareEligible Boolean @default(false)
+
+  category       Category @relation(fields: [categoryId], references: [id])
+  categoryId     String
+
+  subcategory    Subcategory @relation(fields: [subcategoryId], references: [id])
+  subcategoryId  String
+
+  ownerType      String   @default("PETHUB")
+  ownerId        String?
+
+  specifications ItemSpecification[]
+  feedCareOrders FeedCareOrder[]
+  cartItems      CartItem[]
+  marketplaceOrderItems MarketplaceOrderItem[]
+  reviews        ProductReview[]
+
+  createdAt      TimestamptzString @default(now())
+  updatedAt      temporal.updatedAtString()
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  donor     Donor       @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donorId   String      @unique
+  items     CartItem[]
+
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+}
+
+model CartItem {
+  id         String   @id @default(uuid())
+  cart       Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cartId     String
+  item       Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId     String
+  quantity   Int      @default(1)
+  isSelected Boolean  @default(true)
+
+  createdAt  TimestamptzString @default(now())
+  updatedAt  temporal.updatedAtString()
+
+  @@unique([cartId, itemId])
+  @@index([itemId])
+}
+
+model ItemSpecification {
+  id       String @id @default(uuid())
+  name     String
+  value    String
+
+  item     Item   @relation(fields: [itemId], references: [id])
+  itemId   String
+}
+
+model MarketplaceOrder {
+  id            String   @id @default(uuid())
+  orderNumber   String   @unique
+  donor         Donor    @relation(fields: [donorId], references: [id])
+  donorId       String
+  recipientName String
+  phone         String
+  address       String
+  city          String
+  province      String
+  postalCode    String
+  courierCode   String
+  courierName   String
+  shippingFee   Decimal
+  subtotal      Decimal
+  totalAmount   Decimal
+  status        String   @default("PENDING_PAYMENT")
+  items         MarketplaceOrderItem[]
+  payment       MarketplacePayment?
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
+
+  @@index([donorId])
+}
+
+model MarketplaceOrderItem {
+  id             String   @id @default(uuid())
+  order          MarketplaceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId        String
+  item           Item?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  itemId         String?
+  itemName       String
+  itemCode       String
+  unitPrice      Decimal
+  quantity       Int
+  ownerType      String
+  ownerId        String?
+
+  @@index([orderId])
+  @@index([itemId])
+}
+
+model MarketplacePayment {
+  id              String   @id @default(uuid())
+  order           MarketplaceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId         String   @unique
+  amount          Decimal
+  method          String   @default("UNSELECTED")
+  status          String   @default("PENDING")
+  proofUrl        String?
+  rejectionReason String?
+  paidAt          TimestamptzString?
+  verifiedAt      TimestamptzString?
+  createdAt       TimestamptzString @default(now())
+  updatedAt       temporal.updatedAtString()
+}
+
+model ProductReview {
+  id        String   @id @default(uuid())
+  donor     Donor    @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donorId   String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId    String
+  rating    Int
+  comment   String?
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@unique([donorId, itemId])
+  @@index([itemId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  oldValue  String?
+  newValue  String?
+  createdAt TimestamptzString @default(now())
+}

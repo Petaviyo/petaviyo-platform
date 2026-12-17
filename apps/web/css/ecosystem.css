@@ -1,0 +1,205 @@
+/* Ekosistem Viyo (eco-bar.js), Opsi C: satu header.
+   1) Tombol "Ekosistem" di header, panel menyatu di bawahnya seperti tab map.
+   2) Judul beranda ekosistem (ikon, nama, penjelasan, menu) di atas konten.
+   3) Tata letak beranda ekosistem: sidebar hanya untuk Marketplace. */
+:root{--eco-ink:#064e4b;--eco-paper:#fffdf7;--eco-gap:12px}
+
+/* 1) Tombol + panel di header */
+.header-main{position:relative}
+.app-header .eco-launch{position:relative;z-index:32;display:inline-flex;align-items:center;gap:9px;flex:none;height:48px;margin:0;padding:0 13px 0 13px;border:3px solid var(--eco-ink);border-radius:24px;background:#fff;color:var(--eco-ink);font:800 14px/1 Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--eco-ink);transition:border-radius .18s,box-shadow .18s,background-color .18s}
+.app-header .eco-launch:hover{background:#fff7d6}
+.app-header .eco-launch:focus-visible{outline:3px solid #f4b66d;outline-offset:3px}
+.app-header .eco-chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+/* terbuka: sudut bawah tombol jadi lurus, lalu "jembatan" menyambung ke garis atas panel */
+.app-header .eco-launch.is-open{background:var(--eco-paper);border-bottom-color:transparent;border-radius:24px 24px 0 0;box-shadow:none}
+.app-header .eco-launch.is-open .eco-chev{transform:rotate(180deg)}
+.app-header .eco-launch.is-open::after{content:"";position:absolute;left:-3px;right:-3px;top:100%;height:calc(var(--eco-gap) + 6px);background:var(--eco-paper);border:3px solid var(--eco-ink);border-top:0;border-bottom:0}
+.app-header .eco-pop{position:absolute;left:28px;right:28px;z-index:31;overflow:auto;overscroll-behavior:contain;padding:20px;background:var(--eco-paper);border:3px solid var(--eco-ink);border-radius:26px;box-shadow:6px 6px 0 var(--eco-ink);animation:eco-fade .18s ease-out}
+.app-header .eco-pop[hidden]{display:none}
+.app-header .eco-launch.is-open::after{animation:eco-fade .18s ease-out}
+@keyframes eco-fade{from{opacity:0}}
+/* keranjang di header (desktop); di HP sudah ada di menu bawah */
+.app-header .eco-cart{position:relative}
+.app-header .eco-cart svg{width:24px;height:24px;fill:none;stroke:var(--eco-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-header .eco-cart b{position:absolute;top:1px;right:-1px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#f47b20;color:#fff;font:900 11px/15px Nunito,sans-serif;border:2px solid #fff;text-align:center}
+.app-header .eco-cart b[hidden]{display:none}
+
+/* 2) Judul beranda ekosistem */
+.ecosystem-nav.eco-bar{--ink:#064e4b;display:block;grid-template-columns:none;overflow:visible;position:static;z-index:auto;padding:20px 0 6px;border:0;background:none;box-shadow:none}
+.ecosystem-nav.eco-bar[hidden],body[data-view=home] .ecosystem-nav.eco-bar,body[data-view=companion] .ecosystem-nav.eco-bar{display:none}
+body[data-view=feed] .ecosystem-nav.eco-bar{max-width:1376px;margin:0 auto;padding-inline:28px}
+.ecosystem-nav.eco-bar .eco-head{display:flex;align-items:center;gap:16px}
+.ecosystem-nav.eco-bar .eco-head-ico{flex:none;width:62px;height:62px;border-radius:19px;display:grid;place-items:center;background:var(--c);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+.ecosystem-nav.eco-bar svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ecosystem-nav.eco-bar .eco-head-ico svg{width:30px;height:30px;stroke-width:2}
+.ecosystem-nav.eco-bar .eco-head-txt{min-width:0}
+.ecosystem-nav.eco-bar .eco-head-txt small{display:block;font:800 12px/1 Nunito,sans-serif;color:#5c7472}
+.ecosystem-nav.eco-bar .eco-head-txt h2{margin:3px 0 0;font:400 34px/1 'Lilita One',Nunito,sans-serif;color:var(--ink)}
+.ecosystem-nav.eco-bar .eco-head-txt p{margin:6px 0 0;font:700 14px/1.35 Nunito,sans-serif;color:#4f6a67}
+.ecosystem-nav.eco-bar .eco-menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.ecosystem-nav.eco-bar .eco-menu button{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:800 14px/1 Nunito,system-ui,sans-serif;cursor:pointer;transition:background-color .15s,transform .15s}
+.ecosystem-nav.eco-bar .eco-menu button:hover{background:#fff7d6;transform:translateY(-1px)}
+.ecosystem-nav.eco-bar .eco-menu button.on{background:var(--ink);color:#fff;box-shadow:3px 3px 0 #f47b20}
+.ecosystem-nav.eco-bar .eco-menu button.on svg{color:#ffb35c}
+.ecosystem-nav.eco-bar .eco-menu-ico{position:relative;display:grid;place-items:center}
+.ecosystem-nav.eco-bar .eco-menu-ico svg{width:19px;height:19px}
+.ecosystem-nav.eco-bar .eco-count{position:absolute;top:-9px;right:-11px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#f47b20;color:#fff;font:900 10.5px/14px Nunito,sans-serif;border:2px solid #fff;text-align:center}
+.ecosystem-nav.eco-bar .eco-soon{margin-left:auto;font-size:12px;font-weight:800;padding:7px 12px;border-radius:999px;border:2px dashed #9fb8b3;color:#5c7472}
+
+/* 3) Sidebar hanya untuk Marketplace */
+body:not([data-view=shop]):not([data-view=favorites]) .workspace{display:block}
+body:not([data-view=shop]):not([data-view=favorites]) .sidebar{display:none}
+body[data-view=shop] .sidebar .workspace-nav,body[data-view=shop] .sidebar-title,body[data-view=shop] .sidebar-note,
+body[data-view=favorites] .sidebar .workspace-nav,body[data-view=favorites] .sidebar-title,body[data-view=favorites] .sidebar-note{display:none}
+body[data-view=shop] .workspace,body[data-view=favorites] .workspace{grid-template-columns:250px minmax(0,1fr)}
+body[data-view=shop] .sidebar,body[data-view=favorites] .sidebar{top:96px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin}
+/* judul ekosistem sudah jadi navigasi, jadi tombol Kembali tidak perlu */
+body[data-view=shop] .page-return,body[data-view=feed] .page-return{display:none}
+
+@media(max-width:1100px){
+ .app-header .eco-launch-txt{display:none}
+ body[data-view=shop] .workspace,body[data-view=favorites] .workspace{grid-template-columns:220px minmax(0,1fr)}
+ .ecosystem-nav.eco-bar .eco-head{flex-wrap:wrap}
+ .ecosystem-nav.eco-bar .eco-menu{margin-left:0;justify-content:flex-start;width:100%}
+}
+@media(max-width:760px){
+ :root{--eco-gap:10px}
+ /* header HP: baris 1 = logo, ekosistem, aksi; baris 2 = cari */
+ body[data-layout=hy-three] .header-main{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"brand eco . act" "search search search search";align-items:center;gap:12px 8px;padding:12px 16px}
+ body[data-layout=hy-three] .header-main .brand{grid-area:brand}
+ body[data-layout=hy-three] .header-main .eco-launch{grid-area:eco;height:42px;padding:0 9px 0 10px;gap:6px;border-radius:21px}
+ body[data-layout=hy-three] .header-main .eco-launch.is-open{border-radius:21px 21px 0 0}
+ body[data-layout=hy-three] .header-main .hy3-nav-actions{grid-area:act;margin:0;gap:6px}
+ body[data-layout=hy-three] .header-main .hy3-search-wrap{grid-area:search}
+ body[data-layout=hy-three] .hy3-nav-actions .icon-button{width:42px;height:42px}
+ body[data-layout=hy-three] .hy3-pet-nav{min-height:42px;padding:3px}
+ body[data-layout=hy-three] .hy3-pet-nav .sahabat-nav-copy,body[data-layout=hy-three] .hy3-pet-nav>span:not(.sahabat-nav-avatar){display:none}
+ body[data-layout=hy-three] .hy3-person-nav{min-height:42px;padding:4px}
+ .app-header .eco-cart{display:none}
+ .app-header .eco-pop{left:12px;right:12px;padding:14px;border-radius:22px}
+ /* judul ekosistem HP: ikon + nama sejajar, menu jadi petak sama lebar */
+ .ecosystem-nav.eco-bar{padding:16px 0 4px}
+ body[data-view=feed] .ecosystem-nav.eco-bar{padding-inline:16px}
+ .ecosystem-nav.eco-bar .eco-head{gap:12px}
+ .ecosystem-nav.eco-bar .eco-head-ico{width:50px;height:50px;border-radius:16px}
+ .ecosystem-nav.eco-bar .eco-head-ico svg{width:25px;height:25px}
+ .ecosystem-nav.eco-bar .eco-head-txt{flex:1}
+ .ecosystem-nav.eco-bar .eco-head-txt h2{font-size:27px}
+ .ecosystem-nav.eco-bar .eco-head-txt p{font-size:13px;margin-top:4px}
+ .ecosystem-nav.eco-bar .eco-menu{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+ .ecosystem-nav.eco-bar .eco-menu button{flex-direction:column;gap:5px;min-height:64px;padding:8px 4px;border-radius:18px;font-size:11.5px;line-height:1.15;text-align:center}
+ .ecosystem-nav.eco-bar .eco-menu button.on{box-shadow:2px 2px 0 #f47b20}
+ .ecosystem-nav.eco-bar .eco-menu-ico svg{width:21px;height:21px}
+ body[data-view=shop] .workspace,body[data-view=favorites] .workspace{display:block}
+}
+@media(max-width:360px){body[data-layout=hy-three] .header-main .eco-chev{display:none}}
+@media (prefers-reduced-motion:reduce){.app-header .eco-pop,.app-header .eco-launch.is-open::after{animation:none}.app-header .eco-chev{transition:none}}
+
+/* ikon kompas: jarum berputar saat panel dibuka */
+.app-header .eco-compass{width:26px;height:26px;flex:none;overflow:visible}
+.eco-compass .c-ring{fill:#fff7d6;stroke:var(--eco-ink);stroke-width:2.4}
+.eco-compass .c-tick{stroke:var(--eco-ink);stroke-width:2;stroke-linecap:round}
+.eco-compass .c-n{fill:#f47b20;stroke:var(--eco-ink);stroke-width:1.2;stroke-linejoin:round}
+.eco-compass .c-s{fill:#4cc3ff;stroke:var(--eco-ink);stroke-width:1.2;stroke-linejoin:round}
+.eco-compass .c-pin{fill:var(--eco-ink)}
+.eco-compass .c-needle{transform-origin:16px 16px;transform:rotate(-20deg);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.app-header .eco-launch:hover .c-needle{transform:rotate(15deg)}
+.app-header .eco-launch.is-open .c-needle{transform:rotate(45deg)}
+
+/* panel ekosistem */
+.app-header .eco-pop{background:var(--eco-paper) radial-gradient(circle at 1px 1px,#e7efe0 1.2px,transparent 1.3px) 0 0/18px 18px}
+.app-header .eco-panel-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:var(--eco-ink)}
+.app-header .eco-panel-emblem{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#ffd23f;border:3px solid var(--eco-ink);box-shadow:3px 3px 0 var(--eco-ink)}
+.app-header .eco-panel-emblem .eco-compass{width:40px;height:40px}
+.app-header .eco-panel-emblem .c-needle{animation:eco-spin 1.1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes eco-spin{from{transform:rotate(-200deg)}to{transform:rotate(25deg)}}
+.app-header .eco-panel-head strong{display:inline-block;font:400 28px/1 'Lilita One',Nunito,sans-serif}
+.app-header .eco-panel-head span{display:block;margin-top:6px;font-size:13.5px;font-weight:700;color:#4f6a67}
+.app-header .eco-map-link{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:0;border:2.5px solid var(--eco-ink);border-radius:999px;background:#cff5e3;color:var(--eco-ink);font:800 13px/1 Nunito,system-ui,sans-serif;padding:10px 15px 10px 11px;cursor:pointer;box-shadow:2px 2px 0 var(--eco-ink);transition:transform .15s}
+.app-header .eco-map-link:hover{transform:translateY(-2px)}
+.app-header .eco-map-link svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.app-header .eco-group-title{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font:900 12.5px/1 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4f6a67}
+.app-header .eco-group-title span{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e9f2e0;color:var(--eco-ink);letter-spacing:0}
+.app-header .eco-group-title i{width:10px;height:10px;border-radius:50%;background:#2fb35a;box-shadow:0 0 0 3px #2fb35a33}
+.app-header .eco-group-title i.dot-soon{background:#ffb35c;box-shadow:0 0 0 3px #ffb35c33}
+.app-header .eco-cards{display:grid;gap:14px;margin-bottom:18px}
+.app-header .eco-cards:last-child{margin-bottom:0}
+.app-header .eco-cards-live{grid-template-columns:repeat(4,minmax(0,1fr))}
+.app-header .eco-cards-soon{grid-template-columns:repeat(6,minmax(0,1fr))}
+.app-header .eco-card{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden;text-align:left;background:#fff;border:3px solid var(--eco-ink);border-radius:22px;color:var(--eco-ink);font:inherit;cursor:pointer;box-shadow:3px 3px 0 var(--eco-ink);transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s}
+.app-header .eco-card:hover,.app-header .eco-card:focus-visible{transform:translateY(-4px) rotate(-.6deg);box-shadow:5px 6px 0 var(--eco-ink);outline:0}
+.app-header .eco-card:nth-child(even):hover{transform:translateY(-4px) rotate(.6deg)}
+.app-header .eco-card-art{position:relative;display:block;height:112px;background:var(--c);border-bottom:3px solid var(--eco-ink)}
+.app-header .eco-card-art img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block;transition:transform .35s}
+.app-header .eco-card:hover .eco-card-art img{transform:scale(1.06)}
+.app-header .eco-card-art-ico{display:grid;place-items:center;height:100%;color:var(--eco-ink)}
+.app-header .eco-card-art-ico svg{width:46px;height:46px;opacity:.55;fill:none;stroke:currentColor;stroke-width:1.6}
+.app-header .eco-card-ico{position:absolute;left:12px;bottom:-19px;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--c);border:2.5px solid var(--eco-ink);box-shadow:2px 2px 0 var(--eco-ink)}
+.app-header .eco-card-ico svg{width:20px;height:20px;fill:none;stroke:var(--eco-ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app-header .eco-card-txt{display:block;padding:26px 14px 6px}
+.app-header .eco-card-txt b{display:block;font:400 19px/1.05 'Lilita One',Nunito,sans-serif}
+.app-header .eco-card-txt small{display:block;margin-top:4px;font-size:12.5px;font-weight:700;line-height:1.35;color:#4f6a67}
+.app-header .eco-card em{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin:auto 14px 14px;padding:6px 11px;border-radius:999px;background:var(--c);border:2px solid var(--eco-ink);font:800 12px/1 Nunito,sans-serif;font-style:normal}
+.app-header .eco-card em svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.app-header .eco-card:hover em svg{transform:translateX(3px)}
+.app-header .eco-card.is-here{background:var(--c)}
+.app-header .eco-card.is-here em{background:var(--eco-ink);color:#fff}
+.app-header .eco-card.is-here::before{content:'';position:absolute;top:10px;right:10px;z-index:1;width:14px;height:14px;border-radius:50%;background:#2fb35a;border:3px solid #fff;box-shadow:0 0 0 2px var(--eco-ink)}
+/* segera hadir: kartu lebih kecil dan kalem */
+.app-header .eco-card.is-soon{border-style:dashed;box-shadow:none;background:#fffdf7}
+.app-header .eco-card.is-soon:hover{box-shadow:3px 3px 0 #9fb8b3}
+.app-header .eco-card.is-soon .eco-card-art{height:78px;border-bottom-style:dashed}
+.app-header .eco-card.is-soon .eco-card-art img{filter:saturate(.75)}
+.app-header .eco-card.is-soon .eco-card-ico{width:32px;height:32px;bottom:-16px;border-radius:11px}
+.app-header .eco-card.is-soon .eco-card-ico svg{width:17px;height:17px}
+.app-header .eco-card.is-soon .eco-card-txt{padding:21px 11px 4px}
+.app-header .eco-card.is-soon .eco-card-txt b{font-size:16px}
+.app-header .eco-card.is-soon .eco-card-txt small{font-size:11.5px}
+.app-header .eco-card.is-soon em{margin:auto 11px 11px;padding:4px 9px;font-size:10.5px;background:#fff;border:2px dashed #9fb8b3;color:#5c7472}
+@media(max-width:1100px){.app-header .eco-cards-live{grid-template-columns:repeat(2,minmax(0,1fr))}.app-header .eco-cards-soon{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .app-header .eco-panel-head{flex-wrap:wrap;gap:10px 12px}
+ .app-header .eco-panel-emblem{width:46px;height:46px}.app-header .eco-panel-emblem .eco-compass{width:32px;height:32px}
+ .app-header .eco-panel-head>div{flex:1;min-width:0}
+ .app-header .eco-panel-head strong{font-size:23px}
+ .app-header .eco-map-link{margin-left:0;width:100%;justify-content:center}
+ .app-header .eco-cards{gap:10px}
+ .app-header .eco-cards-live,.app-header .eco-cards-soon{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-header .eco-card-art{height:84px}
+ .app-header .eco-card.is-soon .eco-card-art{height:60px}
+ .app-header .eco-card-txt small{display:none}
+ .app-header .eco-card-txt b{font-size:17px}
+ .app-header .eco-card em{margin:8px 12px 12px}
+}
+@media (prefers-reduced-motion:reduce){.eco-compass .c-needle,.app-header .eco-panel-emblem .c-needle{transition:none;animation:none}.app-header .eco-card,.app-header .eco-card-art img{transition:none}}
+/* perbaikan: judul FeedCare tampil, header HP muat satu baris */
+body[data-view=feed] .ecosystem-nav.eco-bar:not([hidden]){display:block}
+@media(max-width:760px){
+ body[data-layout=hy-three] .hy3-nav-actions .eco-cart{display:none}
+ body[data-layout=hy-three] .header-main .eco-chev{display:none}
+ body[data-layout=hy-three] .header-main .eco-launch{width:46px;padding:0;justify-content:center}
+ body[data-layout=hy-three] .header-main{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:10px}
+}
+@media(max-width:760px){
+ body{overflow-x:clip}
+ /* ikon menu sejajar walau label dua baris */
+ .ecosystem-nav.eco-bar .eco-menu button{justify-content:flex-start;padding-top:11px}
+}
+@media(max-width:760px){.ecosystem-nav.eco-bar{padding-bottom:16px}}
+/* sambungan tab (seperti tab map):
+   - jembatan (::after) melanjutkan sisi tombol ke bawah, berhenti tepat saat lengkung mulai;
+   - ::before = dua lengkung cekung berjari-jari --eco-r. Pusat lingkaran ada di luar tab, jadi
+     garis sisi tab membelok mulus menjadi garis atas panel. Tengahnya diisi warna panel untuk
+     menutup garis atas panel di bawah tab. Tebal garis 3px sama dengan bingkai. */
+:root{--eco-r:14px}
+.app-header .eco-launch.is-open::after{height:calc(var(--eco-gap) + 6px - var(--eco-r))}
+.app-header .eco-launch.is-open::before{content:'';position:absolute;pointer-events:none;
+ left:calc(0px - var(--eco-r));right:calc(0px - var(--eco-r));height:var(--eco-r);
+ top:calc(100% + var(--eco-gap) + 6px - var(--eco-r));
+ background:
+  radial-gradient(circle at 0 0,transparent calc(var(--eco-r) - 3.5px),var(--eco-ink) calc(var(--eco-r) - 3px),var(--eco-ink) var(--eco-r),var(--eco-paper) calc(var(--eco-r) + .5px)) left top/var(--eco-r) var(--eco-r) no-repeat,
+  radial-gradient(circle at 100% 0,transparent calc(var(--eco-r) - 3.5px),var(--eco-ink) calc(var(--eco-r) - 3px),var(--eco-ink) var(--eco-r),var(--eco-paper) calc(var(--eco-r) + .5px)) right top/var(--eco-r) var(--eco-r) no-repeat,
+  linear-gradient(var(--eco-paper),var(--eco-paper)) center top/calc(100% - 2 * var(--eco-r) + 1px) 100% no-repeat;
+ animation:eco-fade .18s ease-out}
+@media(max-width:760px){:root{--eco-r:12px}}
+@media (prefers-reduced-motion:reduce){.app-header .eco-launch.is-open::before{animation:none}}

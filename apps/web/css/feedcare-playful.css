@@ -1,0 +1,151 @@
+/* FeedCare "Mangkuk kota": garis tebal, bayangan geser, stiker, sesuai bahasa visual peta kota */
+.fc2{--ink:#064e4b}
+.fc3-hero.fc2-hero{grid-template-columns:minmax(0,1.15fr) minmax(220px,.9fr) 190px;background:#cff5e3;color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:32px;overflow:visible;position:relative}
+.fc3-hero::after{content:"";position:absolute;right:-12px;top:-14px;width:54px;height:54px;border-radius:50%;background:#fff0b3;border:3px solid var(--ink)}
+.fc3-hero .fc2-kicker{background:#fff;border:2.5px solid var(--ink)}
+.fc3-hero h1{font:400 46px/1.02 "Lilita One",Nunito,system-ui,sans-serif;color:var(--ink);letter-spacing:.01em}
+.fc3-hero p{color:#2c5754;font-weight:700}
+.fc3-hero .fc-primary{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.fc3-hero .fc-outline{background:#fff;color:var(--ink);border:3px solid var(--ink)}
+.fc3-bigbowl{margin:0;display:grid;justify-items:center;gap:4px;text-align:center}
+.feedcare-page .fc3-bigbowl svg{width:100%;height:auto;stroke:none;max-width:280px;animation:fc3-wob 4s ease-in-out infinite}
+.fc3-bigbowl figcaption{display:grid;gap:2px}
+.fc3-bigbowl b{font:400 20px/1.1 "Lilita One",Nunito,system-ui,sans-serif}
+.fc3-bigbowl span{font-size:12.5px;font-weight:700;color:#2c5754}
+.fc3-stations{gap:12px}
+.fc3-stations div{flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 8px 8px;background:#fff;border:3px solid var(--ink);border-radius:60px 60px 14px 14px;box-shadow:3px 3px 0 var(--ink);text-align:center}
+.fc3-stations div:nth-child(1){background:#fff1d5;transform:rotate(-2deg)}
+.fc3-stations div:nth-child(2){background:#fff;transform:rotate(1.5deg)}
+.fc3-stations div:nth-child(3){background:#ffd6e5;transform:rotate(-1deg)}
+.fc3-stations dt{color:#2c5754;font-weight:800;font-size:12px}
+.fc3-stations dd{color:var(--ink);font:400 26px/1 "Lilita One",Nunito,system-ui,sans-serif}
+@keyframes fc3-wob{50%{transform:rotate(-2deg) translateY(-3px)}}
+
+.fc2 .fc2-block{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:28px}
+.fc2 .fc2-block-head h2{font:400 25px/1.1 "Lilita One",Nunito,system-ui,sans-serif;letter-spacing:.01em}
+.fc2 .fc2-step{width:38px;height:38px;background:#f4b66d;color:var(--ink);border:3px solid var(--ink);font:400 18px/1 "Lilita One",Nunito,sans-serif}
+.fc2-items{gap:18px;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));padding:6px 2px 4px}
+.fc2 .fc2-item{border:3px solid var(--ink);border-radius:26px 26px 16px 16px;box-shadow:4px 4px 0 var(--ink);background:#fffdf7;padding:10px 10px 12px}
+.fc2 .fc2-item:nth-child(3n+1){transform:rotate(-1.2deg)}
+.fc2 .fc2-item:nth-child(3n+2){transform:rotate(1deg)}
+.fc2 .fc2-item:hover:not(:disabled){transform:translateY(-5px) rotate(0);border-color:var(--ink)}
+.fc2 .fc2-item[aria-pressed="true"]{background:#fff1d5;border-color:var(--ink);box-shadow:6px 6px 0 #f4b66d,6px 6px 0 3px var(--ink);transform:translateY(-4px) rotate(0)}
+.fc2 .fc2-item img{border-radius:18px;border:2.5px solid var(--ink)}
+.fc2 .fc2-portion{position:absolute;top:-10px;left:-8px;padding:6px 11px;font:400 15px/1 "Lilita One",Nunito,sans-serif;background:#fff0b3;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;transform:rotate(-8deg);box-shadow:2px 2px 0 var(--ink)}
+.fc2 .fc2-item i{border:2.5px solid var(--ink);box-shadow:none;color:var(--ink)}
+.fc2 .fc2-item[aria-pressed="true"] i{background:var(--ink);color:#fff}
+.fc2 .fc2-panel{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:28px;background:#fff8ea}
+.fc2 .fc2-panel .fc-primary{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+
+.fc3-book-count{margin:0 0 14px;font-weight:700;color:#2c5754}
+.fc3-book-count b{font:400 22px/1 "Lilita One",Nunito,sans-serif;color:var(--ink)}
+.fc3-book{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:16px;border:3px dashed #9cc9c2;border-radius:22px;background:#f4fbf7}
+.fc2 .fc3-card{position:relative;padding:16px 16px 14px 92px;border:3px solid var(--ink);border-radius:22px;background:#fff;box-shadow:3px 3px 0 var(--ink);margin:0}
+.fc2 .fc3-card:nth-child(odd){transform:rotate(-.6deg)}
+.fc2 .fc3-card.is-failed{opacity:.7}
+.fc3-sticker{position:absolute;left:12px;top:14px;width:66px;height:66px;border-radius:50%;object-fit:cover;border:4px solid #fff;outline:3px solid var(--ink);box-shadow:3px 3px 0 3px var(--ink);transform:rotate(-8deg)}
+.fc3-sticker.empty{display:grid;place-items:center;background:#fff;border:3px dashed #7fa9a3;outline:0;box-shadow:none;font:400 28px/1 "Lilita One",Nunito,sans-serif;color:#7fa9a3}
+.fc3-sticker.fail{color:#b4533a;border-color:#d9a493}
+.fc2 .fc3-card header h3{font-size:15px}
+.fc2 .fc3-card .fc2-timeline{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px;font-size:12px}
+.fc2 .fc3-card .fc2-timeline small{font-size:10.5px}
+.fc2 .fc3-card .fc2-photos img{width:52px;height:52px}
+
+@media(max-width:1100px){.fc3-hero.fc2-hero{grid-template-columns:minmax(0,1fr) minmax(200px,.8fr)}.fc3-stations{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .fc3-hero.fc2-hero{grid-template-columns:1fr;border-radius:26px;padding:18px}
+ .fc3-hero::after{width:38px;height:38px;right:-6px;top:-10px}
+ .fc3-hero h1{font-size:34px}
+ .feedcare-page .fc3-bigbowl svg{max-width:220px}
+ .fc3-stations div{border-radius:40px 40px 12px 12px}
+ .fc3-stations dd{font-size:20px}
+ .fc2 .fc2-block{border-radius:22px;box-shadow:4px 4px 0 var(--ink)}
+ .fc2-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .fc3-book{grid-template-columns:1fr;padding:10px}
+ .fc2 .fc3-card{padding-left:84px}
+ .fc2 .fc3-card .fc2-timeline{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.fc3-bigbowl svg{animation:none}}
+.fc2 .fc3-card .fc2-timeline li:nth-child(2n)::before{display:none}
+
+/* Beranda: mini "Mangkuk kota", selaras dengan halaman FeedCare */
+.hv-feed2{--ink:#064e4b;position:relative;display:grid;align-content:start;height:auto;grid-template-columns:minmax(0,1fr) minmax(200px,280px);grid-template-areas:"copy bowl" "picker picker" "items items" "foot foot";gap:16px 22px;align-items:center;padding:24px 26px;background:#cff5e3;color:var(--ink);border:3px solid var(--ink);border-radius:32px;box-shadow:5px 5px 0 var(--ink);margin:0 5px 5px 0;min-width:0}
+.hv-feed2::after{content:"";position:absolute;right:-12px;top:-14px;width:50px;height:50px;border-radius:50%;background:#fff0b3;border:3px solid var(--ink)}
+.hvf-copy{grid-area:copy;min-width:0}
+.hvf-kicker{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fff;border:2.5px solid var(--ink)}
+.hv-feed2 h2{font:400 clamp(32px,3.6vw,46px)/1.02 'Lilita One',sans-serif;margin:10px 0 8px;color:var(--ink)}
+.hvf-copy p{margin:0;font-weight:700;color:#2c5754;max-width:420px}
+.hvf-bowl{grid-area:bowl;margin:0}
+.hv .hvf-bowl svg{width:100%;height:auto;max-width:280px;stroke:none}
+.hvf-bowl .fc3-pour{animation:hvf-pour .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes hvf-pour{from{transform:translateY(40px);opacity:.3}}
+.hvf-items{grid-area:items;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:14px;padding:12px 4px 8px;overflow-x:auto;scrollbar-width:thin}
+.hvf-item{position:relative;display:grid;gap:4px;align-content:start;text-align:left;padding:8px 8px 10px;background:#fffdf7;color:var(--ink);border:3px solid var(--ink);border-radius:22px 22px 14px 14px;box-shadow:3px 3px 0 var(--ink);font:inherit;cursor:pointer;transition:transform .18s;min-width:0}
+.hvf-item:nth-child(odd){transform:rotate(-1.4deg)}.hvf-item:nth-child(even){transform:rotate(1.1deg)}
+.hvf-item:hover{transform:translateY(-4px) rotate(0)}
+.hvf-item[aria-pressed="true"]{background:#fff1d5;box-shadow:5px 5px 0 #f4b66d,5px 5px 0 3px var(--ink);transform:translateY(-4px) rotate(0)}
+.hvf-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:2.5px solid var(--ink)}
+.hvf-item b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hvf-item small{font-weight:800;color:#b8661a;font-size:12.5px}
+.hvf-tag{position:absolute;top:-11px;left:-8px;z-index:1;padding:5px 9px;font:400 13px/1 'Lilita One',sans-serif;background:#fff0b3;border:2.5px solid var(--ink);border-radius:12px;transform:rotate(-8deg);box-shadow:2px 2px 0 var(--ink)}
+.hvf-item.is-ghost{min-height:150px;cursor:default;background:#e7f7ee;border-style:dashed;box-shadow:none;animation:hvf-blink 1.2s ease-in-out infinite alternate}
+@keyframes hvf-blink{to{opacity:.5}}
+.hvf-empty{grid-column:1/-1;margin:0;font-weight:700;color:#2c5754}
+.hvf-foot{grid-area:foot;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hv-feed2 .hv-btn{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;color:var(--ink)}
+.hv-feed2 .hv-btn.is-ready{background:#f4b66d}
+.hv-feed2 .hv-fine{margin:0;color:#2c5754;max-width:330px}
+@media(max-width:760px){
+ .hv-feed2{grid-template-columns:1fr;grid-template-areas:"copy" "bowl" "picker" "items" "foot";padding:18px;border-radius:26px}
+ .hv-feed2::after{width:36px;height:36px;right:-6px;top:-10px}
+ .hv .hvf-bowl svg{max-width:220px}.hvf-bowl{justify-self:center}
+ .hvf-items{grid-auto-columns:150px}
+ .hvf-foot .hv-btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.hvf-bowl .fc3-pour,.hvf-item.is-ghost{animation:none}}
+.hy3-content>.hy3-primary>.hv-feed2{grid-column:1;grid-row:2;align-self:start}
+@media(max-width:760px){.hy3-content>.hy3-primary>.hv-feed2{grid-column:1;grid-row:3}}
+
+/* Perkenalan FeedCare + "Dari pilihanmu ke mangkuk mereka" */
+.fc3-hero .fc2-hero-copy p{max-width:520px;font-size:14.5px;line-height:1.6}
+.fc3-hero .fc2-hero-copy p b{color:var(--ink)}
+.fc3-facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 16px;padding:0}
+.fc3-facts li{font-size:12.5px;font-weight:800;padding:5px 11px 5px 28px;border-radius:999px;background:#fff;border:2px solid var(--ink);color:var(--ink);position:relative}
+.fc3-facts li::before{content:"";position:absolute;left:9px;top:50%;width:11px;height:6px;margin-top:-5px;border-left:2.5px solid #0a7a75;border-bottom:2.5px solid #0a7a75;transform:rotate(-45deg)}
+.fc3-flow{--ink:#064e4b;padding:22px 24px;background:#fff8ea;border:3px solid var(--ink);border-radius:28px;box-shadow:5px 5px 0 var(--ink);color:var(--ink)}
+.fc3-flow-head h2{margin:0;font:400 27px/1.1 'Lilita One',Nunito,sans-serif}
+.fc3-flow-head p{margin:4px 0 0;font-weight:700;color:#3f5e5b;font-size:14px}
+.fc3-flow-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:18px 0 0;padding:0}
+.fc3-flow-steps::before{content:"";position:absolute;left:12%;right:12%;top:27px;border-top:4px dotted #b9783e}
+.fc3-flow-steps li{position:relative;display:grid;justify-items:center;gap:10px;text-align:center;padding:0 6px}
+.fc3-flow-n{position:relative;z-index:1;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:#f4b66d;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:400 24px/1 'Lilita One',Nunito,sans-serif}
+.fc3-flow-steps li:nth-child(2) .fc3-flow-n{background:#cff5e3}
+.fc3-flow-steps li:nth-child(3) .fc3-flow-n{background:#ffd6e5}
+.fc3-flow-steps li>div{padding:12px 14px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;width:100%}
+.fc3-flow-steps b{display:block;font:400 18px/1.15 'Lilita One',Nunito,sans-serif}
+.fc3-flow-steps p{margin:4px 0 0;font-size:13px;font-weight:700;color:#3f5e5b;line-height:1.45}
+@media(max-width:760px){
+ .fc3-flow{padding:16px;border-radius:22px}
+ .fc3-flow-head h2{font-size:22px}
+ .fc3-flow-steps{grid-template-columns:1fr;gap:12px}
+ .fc3-flow-steps::before{left:26px;right:auto;top:20px;bottom:20px;border-top:0;border-left:4px dotted #b9783e}
+ .fc3-flow-steps li{grid-template-columns:54px 1fr;justify-items:start;text-align:left;align-items:center}
+}
+/* Beranda FeedCare: slider porsi kecil ke besar + porsi custom */
+.hvf-picker{grid-area:picker;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center}
+.hvf-picker .hvf-range{grid-column:1;margin:4px 0 0}
+.hvf-stops{grid-column:1;display:flex;justify-content:space-between;margin:2px 4px 0}
+.hvf-stops button{border:0;background:none;color:#5c7472;font:400 18px/1 'Lilita One',sans-serif;padding:4px;cursor:pointer;transition:transform .15s}
+.hvf-stops button.on{color:var(--ink);transform:scale(1.25)}
+.hvf-custom{grid-column:2;grid-row:1/span 2;display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;padding:10px 12px;background:#fff;border:2.5px solid var(--ink);border-radius:18px}
+.hvf-custom label{grid-column:1/-1;font-size:12px;font-weight:800;color:#5c7472}
+.hvf-custom>span{font-weight:800;font-size:13px}
+.hvf-step{display:flex;align-items:center;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.hvf-step button{width:32px;height:32px;border:0;background:#fff0b3;color:var(--ink);font:800 18px/1 Nunito,sans-serif;cursor:pointer}
+.hvf-step input{width:56px;height:32px;border:0;border-inline:2px solid var(--ink);text-align:center;font:400 18px/1 'Lilita One',sans-serif;color:var(--ink);-moz-appearance:textfield}
+.hvf-step input::-webkit-inner-spin-button,.hvf-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.hvf-custom small{grid-column:1/-1;font-size:11.5px;font-weight:700;color:#0a7a75;min-height:14px;max-width:200px}
+@media(max-width:760px){.hvf-picker{grid-template-columns:1fr}.hvf-custom{grid-column:1;grid-row:auto;grid-template-columns:auto auto 1fr}}
+
+/* HP: blok FeedCare tidak melebar melewati layar */
+@media(max-width:760px){.fc2-main{min-width:0;grid-template-columns:minmax(0,1fr)}.fc2-main>.fc2-block{min-width:0;max-width:100%}}

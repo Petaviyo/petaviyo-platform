@@ -1,0 +1,2 @@
+import express from 'express';import {resolve} from 'node:path';import handler from '../api/gateway.js';
+const app=express();app.use('/api',(req,res)=>{req.url=req.originalUrl;return handler(req,res);});app.get('/admin',(req,res)=>res.sendFile(resolve('public/admin.html')));app.use(express.static(resolve('public')));app.listen(8768,'127.0.0.1',()=>console.log('Petaviyo integration preview http://localhost:8768'));

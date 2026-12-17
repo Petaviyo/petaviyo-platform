@@ -1,0 +1,7 @@
+.vercel
+.env*
+node_modules
+public
+apps/api/dist
+*.tgz
+*.tsbuildinfo
