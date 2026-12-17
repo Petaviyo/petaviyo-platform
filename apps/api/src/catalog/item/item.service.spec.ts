@@ -42,9 +42,6 @@ describe('ItemService stock management', () => {
           all: vi.fn().mockResolvedValue([]),
           where: vi.fn(() => ({ all: variantWhereAll })),
         },
-        ProductReview: { all: vi.fn().mockResolvedValue([]) },
-        MarketplaceOrder: { all: vi.fn().mockResolvedValue([]) },
-        MarketplaceOrderItem: { all: vi.fn().mockResolvedValue([]) },
       },
     },
     raw: {
@@ -61,16 +58,19 @@ describe('ItemService stock management', () => {
         callback({ query: variantQuery }),
     ),
   };
+  const productStats = { forItems: vi.fn() };
   const service = new ItemService(
     { client: clientMock } as unknown as PrismaService,
     {} as never,
     auditMock as unknown as AuditLogService,
+    productStats,
   );
 
   beforeEach(() => {
     vi.clearAllMocks();
     variantWhereAll.mockResolvedValue([]);
     variantQuery.mockResolvedValue([{ stock: 6 }]);
+    productStats.forItems.mockResolvedValue(new Map());
   });
 
   it('lists only active Petaviyo products in FeedCare, regardless of the legacy flag', async () => {
@@ -190,30 +190,24 @@ describe('ItemService stock management', () => {
     ]);
   });
 
-  it('includes average rating and paid sales totals in marketplace results', async () => {
+  it('adds marketplace stats from the stats provider to catalog results', async () => {
     clientMock.orm.public.Item.all.mockResolvedValue([
       { ...petaviyoItem, stock: 5 },
     ]);
-    clientMock.orm.public.ProductReview.all.mockResolvedValue([
-      { itemId: petaviyoItem.id, rating: 5 },
-      { itemId: petaviyoItem.id, rating: 4 },
-      { itemId: 'other-item', rating: 1 },
-    ]);
-    clientMock.orm.public.MarketplaceOrder.all.mockResolvedValue([
-      { id: 'paid-order', status: 'PAID' },
-      { id: 'pending-order', status: 'PENDING_PAYMENT' },
-    ]);
-    clientMock.orm.public.MarketplaceOrderItem.all.mockResolvedValue([
-      { itemId: petaviyoItem.id, orderId: 'paid-order', quantity: 3 },
-      { itemId: petaviyoItem.id, orderId: 'pending-order', quantity: 8 },
-      { itemId: 'other-item', orderId: 'paid-order', quantity: 5 },
-    ]);
+    productStats.forItems.mockResolvedValue(
+      new Map([
+        [
+          petaviyoItem.id,
+          { averageRating: 4.5, reviewCount: 2, soldCount: 3 },
+        ],
+      ]),
+    );
 
     await expect(service.findAvailableProducts()).resolves.toMatchObject([
       { averageRating: 4.5, reviewCount: 2, soldCount: 3 },
     ]);
+    expect(productStats.forItems).toHaveBeenCalledWith([petaviyoItem.id]);
   });
-
   it('requires a valid active variant when a product has variants', async () => {
     const variant = {
       id: 'variant-1',
@@ -318,8 +312,10 @@ describe('ItemService stock management', () => {
     await expect(
       service.adjustVariantStock(item.id, variant.id, -1),
     ).rejects.toThrow(ConflictException);
+    // Bagian teks template SQL tidak memuat placeholder, jadi cukup pastikan
+    // syarat stok tidak boleh minus ikut dikirim ke database.
     expect(clientMock.raw.sql.mock.calls[0][0].join('')).toContain(
-      '"stock" >= $',
+      '"stock" >= ',
     );
   });
 

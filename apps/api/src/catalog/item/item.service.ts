@@ -1,8 +1,10 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { randomBytes } from 'node:crypto';
@@ -12,6 +14,11 @@ import { AuditLogService } from '../../common/logging/audit-log.service.js';
 import type { TxContext } from '../../prisma/db-context.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateItemDto, ItemVariantDto } from './dto/create-item.dto.js';
+import {
+  EMPTY_PRODUCT_STATS,
+  PRODUCT_STATS_PROVIDER,
+  type ProductStatsProvider,
+} from './product-stats.js';
 
 @Injectable()
 export class ItemService {
@@ -19,6 +26,9 @@ export class ItemService {
     private readonly prisma: PrismaService,
     private readonly appLogger: AppLoggerService,
     private readonly auditLog: AuditLogService,
+    @Optional()
+    @Inject(PRODUCT_STATS_PROVIDER)
+    private readonly productStats?: ProductStatsProvider,
   ) {}
 
   // GET: Daftar Item
@@ -81,45 +91,16 @@ export class ItemService {
             (variant) =>
               availableItemIds.has(variant.itemId) && variant.isActive,
           );
-    const [reviews, orders, orderItems] = await Promise.all([
-      this.prisma.client.orm.public.ProductReview.all(),
-      this.prisma.client.orm.public.MarketplaceOrder.all(),
-      this.prisma.client.orm.public.MarketplaceOrderItem.all(),
-    ]);
-    const paidOrderIds = new Set(
-      orders
-        .filter((order) => order.status === 'PAID')
-        .map((order) => order.id),
-    );
-    const salesByItem = new Map<string, number>();
-    for (const orderItem of orderItems) {
-      if (orderItem.itemId && paidOrderIds.has(orderItem.orderId)) {
-        salesByItem.set(
-          orderItem.itemId,
-          (salesByItem.get(orderItem.itemId) ?? 0) + orderItem.quantity,
-        );
-      }
-    }
+    const statsByItem = this.productStats
+      ? await this.productStats.forItems([...availableItemIds])
+      : new Map();
 
     return availableItems.map((item) => {
       const itemVariants = variants.filter(
         (variant) => variant.itemId === item.id,
       );
-      const itemReviews = reviews.filter((review) => review.itemId === item.id);
-      const reviewCount = itemReviews.length;
-      const averageRating =
-        reviewCount === 0
-          ? null
-          : Math.round(
-              (itemReviews.reduce((sum, review) => sum + review.rating, 0) /
-                reviewCount) *
-                100,
-            ) / 100;
-      const marketplaceStats = {
-        averageRating,
-        reviewCount,
-        soldCount: salesByItem.get(item.id) ?? 0,
-      };
+      const marketplaceStats =
+        statsByItem.get(item.id) ?? EMPTY_PRODUCT_STATS;
       if (itemVariants.length === 0) {
         return { ...item, ...marketplaceStats, variants: [] };
       }
