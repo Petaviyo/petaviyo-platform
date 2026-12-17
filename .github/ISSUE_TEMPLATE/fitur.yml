@@ -1,0 +1,37 @@
+name: Permintaan fitur
+description: Usulan fitur baru atau perubahan
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: kebutuhan
+    attributes:
+      label: Kebutuhan
+      description: Masalah apa yang ingin diselesaikan, dan untuk siapa?
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan solusi
+      description: Gambaran fitur atau perubahan yang diinginkan.
+    validations:
+      required: true
+  - type: textarea
+    id: kriteria
+    attributes:
+      label: Kriteria selesai
+      description: Kapan fitur ini dianggap selesai?
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+  - type: dropdown
+    id: bagian
+    attributes:
+      label: Bagian yang terlibat
+      multiple: true
+      options:
+        - Website (apps/web)
+        - Admin
+        - API / database (apps/api)
+        - Mobile (apps/mobile)

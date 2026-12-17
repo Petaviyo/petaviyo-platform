@@ -81,7 +81,7 @@ Contoh: `feat: tambah pembayaran QRIS di checkout`
    git push -u origin feature/42-checkout-qris
    ```
    Isi template PR: apa yang berubah, cara mengetes, screenshot (jika ada perubahan tampilan), dan `Closes #42`.
-6. **Vercel membuat Preview URL** untuk PR tersebut. Reviewer bisa mencoba langsung di browser.
+6. **GitHub Actions (CI) menjalankan build dan test**, dan **Vercel membuat Preview URL** untuk PR tersebut. Reviewer bisa mencoba langsung di browser.
 7. **Review.** CODEOWNERS otomatis meminta review dari `@petaviyo/core`.
    - Minimal **1 approval dari orang selain pembuat PR**.
    - Perubahan di `apps/api/migrations/`, auth, pembayaran, atau akses admin → direview **Backend & Security**.
@@ -156,7 +156,7 @@ Contoh: `feat: tambah pembayaran QRIS di checkout`
 3. Tidak ada `git push --force` ke `main` atau `development`.
 4. Satu PR untuk satu tujuan; usahakan di bawah ±400 baris perubahan.
 5. PR yang menunggu review lebih dari 1 hari kerja boleh ditagih di grup tim.
-6. Build dan test harus lolos sebelum minta review.
+6. Build dan test harus lolos sebelum minta review, dan pemeriksaan **CI** di PR harus hijau sebelum merge.
 
 > Di plan GitHub Free, branch protection tidak aktif untuk repo private.
 > Jika nanti organisasi upgrade ke **GitHub Team**, aturan 1–3 akan dipaksakan otomatis lewat branch protection.
