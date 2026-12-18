@@ -35,30 +35,36 @@ async function logout() {
 }
 
 // ---------- keranjang ----------
+// Keranjang tamu: { "<itemId>": qty } untuk produk tanpa varian, { "<itemId>|<variantId>": qty } untuk varian.
+const guestKey = (itemId, variantId) => variantId ? itemId + '|' + variantId : itemId;
+const splitKey = key => { const [itemId, variantId = null] = String(key).split('|'); return { itemId, variantId }; };
 function readGuest() {
   try { const v = JSON.parse(localStorage.getItem(GUEST_CART_KEY)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; }
 }
 function writeGuest(value) { try { localStorage.setItem(GUEST_CART_KEY, JSON.stringify(value)); } catch { /* diblokir */ } }
 async function syncGuestCart() {
-  const guest = readGuest(); const ids = Object.keys(guest);
-  if (!member || !ids.length) return;
-  for (const itemId of ids) {
-    try { await api('cart/' + encodeURIComponent(member.id) + '/items', { method: 'POST', body: { itemId, quantity: guest[itemId] } }); } catch { /* stok habis/produk nonaktif: lewati */ }
+  const guest = readGuest(); const keys = Object.keys(guest);
+  if (!member || !keys.length) return;
+  for (const key of keys) {
+    const { itemId, variantId } = splitKey(key);
+    try { await api('cart/' + encodeURIComponent(member.id) + '/items', { method: 'POST', body: { itemId, quantity: guest[key], ...(variantId ? { variantId } : {}) } }); } catch { /* stok habis/produk nonaktif: lewati */ }
   }
   writeGuest({});
 }
+// Baris keranjang: { id, itemId, variantId, variantName, price, quantity, isSelected, isAvailable, message }.
+// price kosong (null) untuk keranjang tamu; market.js mengisinya dari katalog.
 async function getCart() {
   await ready;
   if (member) {
     const c = await api('cart/' + encodeURIComponent(member.id));
-    return { guest: false, items: c.items.map(x => ({ id: x.id, itemId: x.itemId, quantity: x.quantity, isSelected: x.isSelected, isAvailable: x.isAvailable !== false, message: x.availabilityMessage })) };
+    return { guest: false, items: c.items.map(x => ({ id: x.id, itemId: x.itemId, variantId: x.item?.variantId || null, variantName: x.item?.variantName || null, price: x.item?.price != null ? Number(x.item.price) : null, quantity: x.quantity, isSelected: x.isSelected, isAvailable: x.isAvailable !== false, message: x.availabilityMessage })) };
   }
-  return { guest: true, items: Object.entries(readGuest()).map(([itemId, quantity]) => ({ id: itemId, itemId, quantity, isSelected: true, isAvailable: true })) };
+  return { guest: true, items: Object.entries(readGuest()).map(([key, quantity]) => ({ id: key, ...splitKey(key), variantName: null, price: null, quantity, isSelected: true, isAvailable: true })) };
 }
-async function addToCart(itemId, quantity = 1) {
+async function addToCart(itemId, quantity = 1, variantId = null) {
   await ready;
-  if (member) return api('cart/' + encodeURIComponent(member.id) + '/items', { method: 'POST', body: { itemId, quantity } });
-  const g = readGuest(); g[itemId] = Math.min(99, (Number(g[itemId]) || 0) + quantity); writeGuest(g);
+  if (member) return api('cart/' + encodeURIComponent(member.id) + '/items', { method: 'POST', body: { itemId, quantity, ...(variantId ? { variantId } : {}) } });
+  const g = readGuest(); const key = guestKey(itemId, variantId); g[key] = Math.min(99, (Number(g[key]) || 0) + quantity); writeGuest(g);
 }
 async function setQuantity(line, quantity) {
   await ready;
@@ -66,7 +72,7 @@ async function setQuantity(line, quantity) {
     const path = 'cart/' + encodeURIComponent(member.id) + '/items/' + encodeURIComponent(line.id);
     return quantity > 0 ? api(path, { method: 'PATCH', body: { quantity } }) : api(path, { method: 'DELETE' });
   }
-  const g = readGuest(); if (quantity > 0) g[line.itemId] = Math.min(99, quantity); else delete g[line.itemId]; writeGuest(g);
+  const g = readGuest(); if (quantity > 0) g[line.id] = Math.min(99, quantity); else delete g[line.id]; writeGuest(g);
 }
 
 // Katalog marketplace + nama kategori (backend memberi categoryId).
