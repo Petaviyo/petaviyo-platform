@@ -235,18 +235,34 @@ ${m.level === 'warn' ? `<p class="pv-allergy-alert" role="alert"><b>Mengandung $
   const sameCat = products.filter(x => x.id !== p.id && x.category === p.category && x.stock > 0);
   const alt = pet ? sameCat.filter(x => ['fit', 'neutral'].includes(match(x, pet).level)) : sameCat;
   const altTitle = pet ? (m.level === 'warn' ? `Alternatif tanpa ${m.warn.map(L).join(', ')} untuk ${pet.name}` : `Pilihan lain yang cocok untuk ${pet.name}`) : 'Produk serupa';
+  // Varian aktif (harga & stok sendiri). Tombol keranjang aktif setelah varian dipilih.
+  const variants = (Array.isArray(p.variants) ? p.variants : []).filter(v => v && v.isActive !== false);
+  const variantPicker = variants.length ? `<fieldset class="pv-variants"><legend>Pilih varian</legend><div class="pv-variant-list">${variants.map(v => `<button type="button" class="pv-variant" data-detail-variant="${esc(v.id)}" data-price="${Number(v.price)}" data-stock="${Number(v.stock)}" aria-pressed="false" ${Number(v.stock) > 0 ? '' : 'disabled'}><span>${esc(v.name)}</span><small>${money(v.price)}${Number(v.stock) > 0 ? '' : ' · habis'}</small></button>`).join('')}</div></fieldset>` : '';
   const allergenText = m.pr.allergens.length ? m.pr.allergens.map(a => `<span class="${pet?.allergies.includes(a) ? 'warn' : ''}">${esc(P.allergenLabel(a))}</span>`).join('') : '<span>Tidak terdeteksi dari deskripsi</span>';
   return `<article class="pv-product">
 <div class="pv-product-media"><img src="${esc(p.imageUrl || 'assets/' + p.image)}" alt="${esc(p.name)}"></div>
 <div class="pv-product-info"><span class="pv-kicker">${esc(p.category)}</span><h1>${esc(p.name)}</h1>
-<div class="pv-product-meta"><span>${p.stock > 0 ? p.stock + ' tersedia' : 'Stok habis'}</span></div>
-<div class="pv-product-price">${money(p.price)}</div>${petBox}
-<div class="pv-buy"><div class="qty"><button data-detail-qty="-1" aria-label="Kurangi jumlah">−</button><span id="detail-qty">1</span><button data-detail-qty="1" aria-label="Tambah jumlah">+</button></div><button class="primary" data-detail-add="${esc(p.id)}" ${p.stock > 0 ? '' : 'disabled'}>${pet ? 'Tambah ke keranjang ' + esc(pet.name) : 'Tambah ke keranjang'}</button><button class="pv-fav" data-favorite="${esc(p.id)}" aria-pressed="${ctx.saved}" aria-label="${ctx.saved ? 'Batal menyimpan' : 'Simpan'} produk">♡</button></div>
+<div class="pv-product-meta"><span data-detail-stock>${p.stock > 0 ? p.stock + ' tersedia' : 'Stok habis'}</span>${p.reviewCount ? `<span>★ ${Number(p.averageRating).toFixed(1)} (${p.reviewCount} ulasan)</span>` : ''}${p.soldCount ? `<span>${p.soldCount} terjual</span>` : ''}</div>
+<div class="pv-product-price" data-detail-price>${variants.length > 1 ? '<small>Mulai </small>' : ''}${money(p.price)}</div>${variantPicker}${petBox}
+<div class="pv-buy"><div class="qty"><button data-detail-qty="-1" aria-label="Kurangi jumlah">−</button><span id="detail-qty">1</span><button data-detail-qty="1" aria-label="Tambah jumlah">+</button></div><button class="primary" data-detail-add="${esc(p.id)}" ${p.stock > 0 && !variants.length ? '' : 'disabled'}>${pet ? 'Tambah ke keranjang ' + esc(pet.name) : 'Tambah ke keranjang'}</button><button class="pv-fav" data-favorite="${esc(p.id)}" aria-pressed="${ctx.saved}" aria-label="${ctx.saved ? 'Batal menyimpan' : 'Simpan'} produk">♡</button></div>
 <small class="pv-pay-note">Bayar dengan QRIS, diverifikasi admin.${pet && profile(p).food ? ` Setelah pesanan dibuat, kami pantau kapan makanan ${esc(pet.name)} perlu dibeli lagi.` : ''}</small></div></article>
 <section class="pv-product-more"><div><h2>Deskripsi</h2><p>${esc(p.description || 'Belum ada deskripsi.')}</p></div><div><h2>Bahan yang perlu diperhatikan</h2><div class="pv-allergen-list">${m.pr.food ? allergenText : '<span>Bukan produk makanan</span>'}</div><small>Dibaca otomatis dari nama dan deskripsi, cek juga label kemasan.</small></div></section>
 <section class="product-reviews pv-reviews" data-reviews aria-label="Ulasan pembeli"><small>Memuat ulasan…</small></section>
 ${alt.length ? `<section class="pv-rail"><h2>${esc(altTitle)}</h2><div class="pv-rail-track">${alt.slice(0, 10).map(miniCard).join('')}</div></section>` : ''}`;
 }
 
-window.PetaviyoShop = { top, paintSide, badge, filter, rails, productPage, match, portion, get petOnly() { return petOnly; } };
+// Pilih varian di halaman produk: perbarui harga, stok, dan aktifkan tombol keranjang.
+function selectVariant(root, variantId) {
+  const buttons = [...root.querySelectorAll('[data-detail-variant]')];
+  const chosen = buttons.find(b => b.dataset.detailVariant === variantId);
+  if (!chosen || chosen.disabled) return;
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b === chosen)));
+  const stock = Number(chosen.dataset.stock);
+  const price = root.querySelector('[data-detail-price]'); if (price) price.textContent = money(chosen.dataset.price);
+  const stockEl = root.querySelector('[data-detail-stock]'); if (stockEl) stockEl.textContent = stock > 0 ? stock + ' tersedia' : 'Stok habis';
+  const addBtn = root.querySelector('[data-detail-add]'); if (addBtn) addBtn.disabled = stock <= 0;
+  const qty = root.querySelector('#detail-qty'); if (qty && Number(qty.textContent) > stock) qty.textContent = String(Math.max(1, stock));
+}
+
+window.PetaviyoShop = { selectVariant, top, paintSide, badge, filter, rails, productPage, match, portion, get petOnly() { return petOnly; } };
 })();
