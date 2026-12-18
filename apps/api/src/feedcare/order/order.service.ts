@@ -22,6 +22,22 @@ import { CreateOrderDto } from './dto/create-order.dto.js';
 
 const MAX_ORDER_NUMBER_ATTEMPTS = 5;
 const PAYMENT_EXPIRY_SWEEP_INTERVAL_MS = 30 * 1000;
+const MAX_ORDER_LINES = 100;
+const MAX_ITEM_QUANTITY = 2_147_483_647;
+
+function toMinorUnits(value: number | string) {
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
+  if (!match) {
+    throw new BadRequestException('Harga produk tidak valid.');
+  }
+  return BigInt(match[1]) * 100n + BigInt((match[2] ?? '').padEnd(2, '0'));
+}
+
+function fromMinorUnits(value: bigint) {
+  const whole = value / 100n;
+  const fraction = String(value % 100n).padStart(2, '0');
+  return fraction === '00' ? String(whole) : `${whole}.${fraction}`;
+}
 
 @Injectable()
 export class OrderService implements OnModuleInit, OnModuleDestroy {
@@ -74,14 +90,23 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
             );
           }
 
-          const stockRestored = Boolean(order.itemId);
-          if (order.itemId) {
+          const orderItems = await tx.orm.public.FeedCareOrderItem.where({
+            orderId: order.id,
+          }).all();
+          const stockLines = orderItems.length
+            ? orderItems
+            : order.itemId
+              ? [{ itemId: order.itemId, quantity: order.quantity }]
+              : [];
+          for (const line of stockLines) {
+            if (!line.itemId) continue;
             await this.itemService.releaseFeedCareStock(
-              order.itemId,
-              order.quantity,
+              line.itemId,
+              line.quantity,
               tx,
             );
           }
+          const stockRestored = stockLines.some((line) => Boolean(line.itemId));
 
           const updatedOrder = await tx.orm.public.FeedCareOrder.where({
             id: order.id,
@@ -127,9 +152,46 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
   }
 
   async create(data: CreateOrderDto) {
-    if (typeof data.itemId !== 'string' || !data.itemId.trim()) {
-      throw new BadRequestException('Item FeedCare wajib dipilih.');
+    const requestedItems =
+      data.items ??
+      (typeof data.itemId === 'string' && data.itemId.trim()
+        ? [{ itemId: data.itemId, quantity: 1 }]
+        : []);
+    if (
+      !Array.isArray(requestedItems) ||
+      requestedItems.length < 1 ||
+      requestedItems.length > MAX_ORDER_LINES
+    ) {
+      throw new BadRequestException(
+        `Pesanan harus berisi 1 sampai ${MAX_ORDER_LINES} produk FeedCare.`,
+      );
     }
+
+    const quantityByItem = new Map<string, number>();
+    for (const line of requestedItems) {
+      if (
+        !line ||
+        typeof line.itemId !== 'string' ||
+        !line.itemId.trim() ||
+        !Number.isSafeInteger(line.quantity) ||
+        line.quantity < 1 ||
+        line.quantity > MAX_ITEM_QUANTITY
+      ) {
+        throw new BadRequestException(
+          'Produk dan jumlah item pada pesanan tidak valid.',
+        );
+      }
+      const itemId = line.itemId.trim();
+      const quantity = (quantityByItem.get(itemId) ?? 0) + line.quantity;
+      if (!Number.isSafeInteger(quantity) || quantity > MAX_ITEM_QUANTITY) {
+        throw new BadRequestException('Jumlah produk melebihi batas maksimum.');
+      }
+      quantityByItem.set(itemId, quantity);
+    }
+    const lines = [...quantityByItem].map(([itemId, quantity]) => ({
+      itemId,
+      quantity,
+    }));
 
     const requestedMethod = data.paymentMethod ?? 'QRIS';
     let paymentMethod = 'QRIS';
@@ -162,21 +224,49 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
         // Order dan payment dibuat dalam SATU transaksi: tidak akan pernah ada
         // order tanpa payment (atau sebaliknya) jika salah satu langkah gagal.
         return await this.prisma.client.transaction(async (tx) => {
-          const item = await this.itemService.reserveFeedCareStock(
-            data.itemId,
-            tx,
-          );
-          const totalAmount = String(item.price);
+          const reservedLines = [];
+          let totalAmountMinor = 0n;
+          let totalQuantity = 0;
+          for (const line of lines) {
+            const item = await this.itemService.reserveFeedCareStock(
+              line.itemId,
+              tx,
+              line.quantity,
+            );
+            const unitPriceMinor = toMinorUnits(item.price);
+            if (unitPriceMinor <= 0n) {
+              throw new BadRequestException('Harga produk harus lebih dari nol.');
+            }
+            totalAmountMinor += unitPriceMinor * BigInt(line.quantity);
+            totalQuantity += line.quantity;
+            if (totalQuantity > MAX_ITEM_QUANTITY) {
+              throw new BadRequestException(
+                'Total jumlah produk melebihi batas maksimum.',
+              );
+            }
+            reservedLines.push({ ...line, item, unitPrice: String(item.price) });
+          }
+          const totalAmount = fromMinorUnits(totalAmountMinor);
           const order = await tx.orm.public.FeedCareOrder.create({
             orderNumber: this.generateOrderNumber(),
             donorId: donor.id,
             packageId: null,
-            itemId: item.id,
-            quantity: 1,
+            itemId: reservedLines.length === 1 ? reservedLines[0].item.id : null,
+            quantity: totalQuantity,
             mealsPurchased: null,
             totalAmount,
             status: 'PENDING',
           });
+
+          for (const line of reservedLines) {
+            await tx.orm.public.FeedCareOrderItem.create({
+              orderId: order.id,
+              itemId: line.item.id,
+              itemName: line.item.name,
+              quantity: line.quantity,
+              unitPrice: line.unitPrice,
+            });
+          }
 
           await this.paymentService.createForOrder(
             order.id,
@@ -213,7 +303,7 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
         .slice()
         .sort((left, right) => right.createdAt.localeCompare(left.createdAt))
         .map(async (order) => {
-          const [payment, item, feedCarePackage] = await Promise.all([
+          const [payment, item, feedCarePackage, orderItems] = await Promise.all([
             this.paymentService.findForOrder(order.id),
             order.itemId ? this.itemService.findOne(order.itemId) : null,
             order.packageId
@@ -221,12 +311,17 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
                   id: order.packageId,
                 })
               : null,
+            this.prisma.client.orm.public.FeedCareOrderItem.where({
+              orderId: order.id,
+            }).all(),
           ]);
 
           return {
             id: order.id,
             orderNumber: order.orderNumber,
-            itemName: item?.name ?? feedCarePackage?.name ?? 'Kontribusi FeedCare',
+            itemName: orderItems.length
+              ? orderItems.map((line) => line.itemName).join(', ')
+              : item?.name ?? feedCarePackage?.name ?? 'Kontribusi FeedCare',
             quantity: order.quantity,
             totalAmount: String(order.totalAmount),
             status: order.status,
@@ -267,18 +362,22 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
     const orders = await this.prisma.client.orm.public.FeedCareOrder.where({
       status: 'PAID',
     }).all();
-    const productOrders = orders.filter(
-      (order): order is typeof order & { itemId: string } =>
-        typeof order.itemId === 'string',
-    );
-
     return Promise.all(
-      productOrders.map(async (order) => {
+      orders.map(async (order) => {
+        const orderItems = await this.prisma.client.orm.public.FeedCareOrderItem.where({
+          orderId: order.id,
+        }).all();
+        if (!order.itemId && orderItems.length === 0) return null;
         const donor = await this.donorService.findById(order.donorId);
-        const item = await this.itemService.findOne(order.itemId);
-        return { order, donor, item };
+        const legacyItem = order.itemId
+          ? await this.itemService.findOne(order.itemId)
+          : null;
+        const itemName = orderItems.length
+          ? orderItems.map((line) => line.itemName).join(', ')
+          : legacyItem?.name;
+        return itemName ? { order, donor, item: { name: itemName } } : null;
       }),
-    );
+    ).then((entries) => entries.filter((entry) => entry !== null));
   }
 
   async findPaidProductOrder(
@@ -286,18 +385,24 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
     db: DbContext = this.prisma.client,
   ) {
     const order = await this.findById(orderId, db);
-    if (order.status !== 'PAID' || !order.itemId) {
+    const orderItems = await db.orm.public.FeedCareOrderItem.where({
+      orderId: order.id,
+    }).all();
+    if (order.status !== 'PAID' || (!order.itemId && orderItems.length === 0)) {
       throw new ConflictException(
         'Penyaluran hanya dapat dibuat untuk pesanan produk yang sudah dibayar.',
       );
     }
 
-    const [donor, item] = await Promise.all([
+    const [donor, legacyItem] = await Promise.all([
       this.donorService.findById(order.donorId),
-      this.itemService.findOne(order.itemId),
+      order.itemId ? this.itemService.findOne(order.itemId) : null,
     ]);
 
-    return { order, donor, item };
+    const itemName = orderItems.length
+      ? orderItems.map((line) => line.itemName).join(', ')
+      : legacyItem?.name;
+    return { order, donor, item: { name: itemName ?? 'Produk FeedCare' } };
   }
 
   // Membuat payment untuk order yang sudah ada (idempotent).

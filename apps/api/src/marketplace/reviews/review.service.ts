@@ -30,6 +30,7 @@ export class ProductReviewService {
           id: review.id,
           rating: review.rating,
           comment: review.comment,
+          variantName: review.variantName,
           createdAt: review.createdAt,
           reviewerName: donor.name,
         };
@@ -50,11 +51,54 @@ export class ProductReviewService {
     };
   }
 
+  async getEligibility(donorId: string, itemId: string) {
+    await this.findActiveProduct(itemId);
+    const orders = await this.prisma.client.orm.public.MarketplaceOrder.where({
+      donorId,
+      status: 'PAID',
+    }).all();
+    const purchasedItems = await Promise.all(
+      orders.map((order) =>
+        this.prisma.client.orm.public.MarketplaceOrderItem.where({
+          orderId: order.id,
+          itemId,
+        }).all(),
+      ),
+    );
+    const purchasedVariants = [
+      ...new Map(
+        purchasedItems
+          .flat()
+          .map((line) => [
+            line.variantId ?? 'BASE',
+            {
+              variantId: line.variantId ?? null,
+              variantName: line.variantName ?? null,
+            },
+          ]),
+      ).values(),
+    ];
+    const hasPurchased = purchasedVariants.length > 0;
+    const reviews = await this.prisma.client.orm.public.ProductReview.where({
+      donorId,
+      itemId,
+    }).all();
+    const hasReviewed = reviews.length > 0;
+
+    return {
+      hasPurchased,
+      hasReviewed,
+      canReview: hasPurchased && !hasReviewed,
+      purchasedVariants,
+    };
+  }
+
   async create(
     donorId: string,
     itemId: string,
     ratingValue: unknown,
     commentValue: unknown,
+    variantIdValue?: unknown,
   ) {
     await this.findActiveProduct(itemId);
     if (
@@ -74,22 +118,31 @@ export class ProductReviewService {
         'Review harus berupa teks maksimal 1000 karakter.',
       );
     }
+    if (
+      variantIdValue !== undefined &&
+      variantIdValue !== null &&
+      (typeof variantIdValue !== 'string' || !variantIdValue.trim())
+    ) {
+      throw new BadRequestException('Varian yang diulas tidak valid.');
+    }
 
-    const orders = await this.prisma.client.orm.public.MarketplaceOrder.where({
-      donorId,
-      status: 'PAID',
-    }).all();
-    const purchasedItems = await Promise.all(
-      orders.map((order) =>
-        this.prisma.client.orm.public.MarketplaceOrderItem.where({
-          orderId: order.id,
-          itemId,
-        }).all(),
-      ),
-    );
-    if (!purchasedItems.some((lines) => lines.length > 0)) {
+    const eligibility = await this.getEligibility(donorId, itemId);
+    if (!eligibility.hasPurchased) {
       throw new ConflictException(
         'Review hanya dapat diberikan untuk produk yang sudah dibeli dan dibayar.',
+      );
+    }
+    if (eligibility.hasReviewed) {
+      throw new ConflictException('Anda sudah memberikan review untuk produk ini.');
+    }
+    const variantId =
+      typeof variantIdValue === 'string' ? variantIdValue.trim() : null;
+    const purchasedVariant = eligibility.purchasedVariants.find(
+      (variant) => variant.variantId === variantId,
+    );
+    if (!purchasedVariant) {
+      throw new ConflictException(
+        'Review hanya dapat diberikan untuk varian yang sudah dibeli.',
       );
     }
 
@@ -97,6 +150,8 @@ export class ProductReviewService {
       return await this.prisma.client.orm.public.ProductReview.create({
         donorId,
         itemId,
+        variantId,
+        variantName: purchasedVariant.variantName,
         rating: ratingValue,
         comment:
           typeof commentValue === 'string' ? commentValue.trim() || null : null,

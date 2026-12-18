@@ -1,0 +1,290 @@
+[
+  {
+    "id": "table.marketplaceAddress",
+    "label": "Create table \"marketplaceAddress\"",
+    "summary": "Creates table \"marketplaceAddress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "marketplaceAddress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"marketplaceAddress\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceAddress\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"marketplaceAddress\"",
+        "sql": "CREATE TABLE \"public\".\"marketplaceAddress\" (\n  \"buildingName\" text,\n  \"city\" text NOT NULL,\n  \"cityCode\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"details\" text,\n  \"district\" text NOT NULL,\n  \"districtCode\" text NOT NULL,\n  \"donorId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isDefault\" bool DEFAULT false NOT NULL,\n  \"latitude\" float8 NOT NULL,\n  \"longitude\" float8 NOT NULL,\n  \"phone\" text NOT NULL,\n  \"postalCode\" text NOT NULL,\n  \"province\" text NOT NULL,\n  \"provinceCode\" text NOT NULL,\n  \"recipientName\" text NOT NULL,\n  \"streetAddress\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"marketplaceAddress\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceAddress\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.marketplaceOrder.addressDetails",
+    "label": "Add column \"addressDetails\" to \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "addressDetails",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"addressDetails\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "addressDetails"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"addressDetails\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrder\" ADD COLUMN \"addressDetails\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"addressDetails\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "addressDetails"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.marketplaceOrder.district",
+    "label": "Add column \"district\" to \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "district",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"district\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "district"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"district\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrder\" ADD COLUMN \"district\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"district\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "district"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.marketplaceOrder.latitude",
+    "label": "Add column \"latitude\" to \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "latitude",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"latitude\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "latitude"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"latitude\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrder\" ADD COLUMN \"latitude\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"latitude\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "latitude"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.marketplaceOrder.longitude",
+    "label": "Add column \"longitude\" to \"marketplaceOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "longitude",
+        "table": "marketplaceOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"longitude\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "longitude"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"longitude\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrder\" ADD COLUMN \"longitude\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"longitude\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrder",
+          "longitude"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.marketplaceAddress.marketplaceAddress_donorId_idx_e0e8e1e7",
+    "label": "Create index \"marketplaceAddress_donorId_idx_e0e8e1e7\" on \"marketplaceAddress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "marketplaceAddress_donorId_idx_e0e8e1e7",
+        "table": "marketplaceAddress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"marketplaceAddress_donorId_idx_e0e8e1e7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceAddress_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"marketplaceAddress_donorId_idx_e0e8e1e7\"",
+        "sql": "CREATE INDEX \"marketplaceAddress_donorId_idx_e0e8e1e7\" ON \"public\".\"marketplaceAddress\" (\"donorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"marketplaceAddress_donorId_idx_e0e8e1e7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceAddress_donorId_idx_e0e8e1e7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.marketplaceAddress.marketplaceAddress_donorId_fkey",
+    "label": "Add foreign key \"marketplaceAddress_donorId_fkey\" on \"marketplaceAddress\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "marketplaceAddress_donorId_fkey",
+        "table": "marketplaceAddress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"marketplaceAddress_donorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceAddress_donorId_fkey",
+          "public",
+          "\"public\".\"marketplaceAddress\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"marketplaceAddress_donorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceAddress\"\nADD CONSTRAINT \"marketplaceAddress_donorId_fkey\"\nFOREIGN KEY (\"donorId\")\nREFERENCES \"public\".\"donor\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"marketplaceAddress_donorId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceAddress_donorId_fkey",
+          "public",
+          "\"public\".\"marketplaceAddress\""
+        ]
+      }
+    ]
+  }
+]

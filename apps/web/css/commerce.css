@@ -75,3 +75,17 @@
  .order-pay .fc-qris{max-width:260px}
  .review-form{grid-template-columns:1fr}
 }
+/* Varian produk, buku alamat checkout, dan catatan baris keranjang */
+.pv-variants{border:0;padding:0;margin:14px 0}
+.pv-variants legend{font-weight:700;font-size:12px;margin-bottom:8px}
+.pv-variant-list{display:flex;flex-wrap:wrap;gap:8px}
+.pv-variant{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:8px 12px;border:1px solid #b3cfca;border-radius:10px;background:#fff;text-align:left}
+.pv-variant small{color:var(--muted);font-size:11px}
+.pv-variant[aria-pressed="true"]{border-color:var(--green);background:#e7f1df;box-shadow:0 0 0 1px var(--green);font-weight:700}
+.checkout-address{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.checkout-address input{margin-top:3px}
+.checkout-address small{display:block;color:var(--muted);margin-top:2px}
+.checkout-new-address{padding-top:12px}
+.checkout-save{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:4px;cursor:pointer}
+.cart-variant{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.cart-warning{display:block;font-size:11px;color:#a5461b;margin:2px 0 6px}

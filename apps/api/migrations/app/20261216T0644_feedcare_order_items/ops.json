@@ -1,0 +1,203 @@
+[
+  {
+    "id": "table.feedCareOrderItem",
+    "label": "Create table \"feedCareOrderItem\"",
+    "summary": "Creates table \"feedCareOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "feedCareOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"feedCareOrderItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"feedCareOrderItem\"",
+        "sql": "CREATE TABLE \"public\".\"feedCareOrderItem\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"itemId\" text,\n  \"itemName\" text NOT NULL,\n  \"orderId\" text NOT NULL,\n  \"quantity\" int4 NOT NULL,\n  \"unitPrice\" numeric NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"feedCareOrderItem\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareOrderItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.feedCareOrderItem.feedCareOrderItem_itemId_idx_41357140",
+    "label": "Create index \"feedCareOrderItem_itemId_idx_41357140\" on \"feedCareOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "feedCareOrderItem_itemId_idx_41357140",
+        "table": "feedCareOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"feedCareOrderItem_itemId_idx_41357140\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareOrderItem_itemId_idx_41357140\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"feedCareOrderItem_itemId_idx_41357140\"",
+        "sql": "CREATE INDEX \"feedCareOrderItem_itemId_idx_41357140\" ON \"public\".\"feedCareOrderItem\" (\"itemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"feedCareOrderItem_itemId_idx_41357140\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareOrderItem_itemId_idx_41357140\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.feedCareOrderItem.feedCareOrderItem_orderId_idx_d284871b",
+    "label": "Create index \"feedCareOrderItem_orderId_idx_d284871b\" on \"feedCareOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "feedCareOrderItem_orderId_idx_d284871b",
+        "table": "feedCareOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"feedCareOrderItem_orderId_idx_d284871b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareOrderItem_orderId_idx_d284871b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"feedCareOrderItem_orderId_idx_d284871b\"",
+        "sql": "CREATE INDEX \"feedCareOrderItem_orderId_idx_d284871b\" ON \"public\".\"feedCareOrderItem\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"feedCareOrderItem_orderId_idx_d284871b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"feedCareOrderItem_orderId_idx_d284871b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.feedCareOrderItem.feedCareOrderItem_orderId_fkey",
+    "label": "Add foreign key \"feedCareOrderItem_orderId_fkey\" on \"feedCareOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "feedCareOrderItem_orderId_fkey",
+        "table": "feedCareOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"feedCareOrderItem_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareOrderItem_orderId_fkey",
+          "public",
+          "\"public\".\"feedCareOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"feedCareOrderItem_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"feedCareOrderItem\"\nADD CONSTRAINT \"feedCareOrderItem_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"feedCareOrder\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"feedCareOrderItem_orderId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareOrderItem_orderId_fkey",
+          "public",
+          "\"public\".\"feedCareOrderItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.feedCareOrderItem.feedCareOrderItem_itemId_fkey",
+    "label": "Add foreign key \"feedCareOrderItem_itemId_fkey\" on \"feedCareOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "feedCareOrderItem_itemId_fkey",
+        "table": "feedCareOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"feedCareOrderItem_itemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareOrderItem_itemId_fkey",
+          "public",
+          "\"public\".\"feedCareOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"feedCareOrderItem_itemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"feedCareOrderItem\"\nADD CONSTRAINT \"feedCareOrderItem_itemId_fkey\"\nFOREIGN KEY (\"itemId\")\nREFERENCES \"public\".\"item\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"feedCareOrderItem_itemId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "feedCareOrderItem_itemId_fkey",
+          "public",
+          "\"public\".\"feedCareOrderItem\""
+        ]
+      }
+    ]
+  }
+]

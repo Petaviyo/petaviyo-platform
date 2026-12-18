@@ -1,0 +1,701 @@
+[
+  {
+    "id": "dropConstraint.cartItem.cartItem_cartId_itemId_key",
+    "label": "Drop constraint \"cartItem_cartId_itemId_key\" on \"cartItem\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "cartItem_cartId_itemId_key",
+        "table": "cartItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cartItem_cartId_itemId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cartItem_cartId_itemId_key",
+          "public",
+          "\"public\".\"cartItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"cartItem_cartId_itemId_key\"",
+        "sql": "ALTER TABLE \"public\".\"cartItem\" DROP CONSTRAINT \"cartItem_cartId_itemId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"cartItem_cartId_itemId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cartItem_cartId_itemId_key",
+          "public",
+          "\"public\".\"cartItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.itemVariant",
+    "label": "Create table \"itemVariant\"",
+    "summary": "Creates table \"itemVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "itemVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"itemVariant\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"itemVariant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"itemVariant\"",
+        "sql": "CREATE TABLE \"public\".\"itemVariant\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"itemId\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"price\" numeric NOT NULL,\n  \"stock\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"itemVariant\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"itemVariant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.cartItem.variantId",
+    "label": "Add column \"variantId\" to \"cartItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variantId",
+        "table": "cartItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cartItem",
+          "variantId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantId\"",
+        "sql": "ALTER TABLE \"public\".\"cartItem\" ADD COLUMN \"variantId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cartItem",
+          "variantId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.cartItem.variantKey",
+    "label": "Add column \"variantKey\" to \"cartItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variantKey",
+        "table": "cartItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cartItem",
+          "variantKey"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantKey\"",
+        "sql": "ALTER TABLE \"public\".\"cartItem\" ADD COLUMN \"variantKey\" text DEFAULT 'BASE' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cartItem",
+          "variantKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.marketplaceOrderItem.variantId",
+    "label": "Add column \"variantId\" to \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variantId",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrderItem",
+          "variantId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantId\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrderItem\" ADD COLUMN \"variantId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrderItem",
+          "variantId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.marketplaceOrderItem.variantName",
+    "label": "Add column \"variantName\" to \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variantName",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrderItem",
+          "variantName"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantName\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrderItem\" ADD COLUMN \"variantName\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "marketplaceOrderItem",
+          "variantName"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.productReview.variantId",
+    "label": "Add column \"variantId\" to \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variantId",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "productReview",
+          "variantId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantId\"",
+        "sql": "ALTER TABLE \"public\".\"productReview\" ADD COLUMN \"variantId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "productReview",
+          "variantId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.productReview.variantName",
+    "label": "Add column \"variantName\" to \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "variantName",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "productReview",
+          "variantName"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantName\"",
+        "sql": "ALTER TABLE \"public\".\"productReview\" ADD COLUMN \"variantName\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "productReview",
+          "variantName"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.cartItem.cartItem_cartId_itemId_variantKey_key",
+    "label": "Add unique constraint on \"cartItem\" (cartId, itemId, variantKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "cartItem_cartId_itemId_variantKey_key",
+        "table": "cartItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cartItem_cartId_itemId_variantKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cartItem_cartId_itemId_variantKey_key",
+          "public",
+          "\"public\".\"cartItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cartItem_cartId_itemId_variantKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"cartItem\" ADD CONSTRAINT \"cartItem_cartId_itemId_variantKey_key\" UNIQUE (\"cartId\", \"itemId\", \"variantKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"cartItem_cartId_itemId_variantKey_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cartItem_cartId_itemId_variantKey_key",
+          "public",
+          "\"public\".\"cartItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cartItem.cartItem_variantId_idx_e16bb45d",
+    "label": "Create index \"cartItem_variantId_idx_e16bb45d\" on \"cartItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "cartItem_variantId_idx_e16bb45d",
+        "table": "cartItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cartItem_variantId_idx_e16bb45d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cartItem_variantId_idx_e16bb45d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cartItem_variantId_idx_e16bb45d\"",
+        "sql": "CREATE INDEX \"cartItem_variantId_idx_e16bb45d\" ON \"public\".\"cartItem\" (\"variantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cartItem_variantId_idx_e16bb45d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cartItem_variantId_idx_e16bb45d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.itemVariant.itemVariant_itemId_idx_41357140",
+    "label": "Create index \"itemVariant_itemId_idx_41357140\" on \"itemVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "itemVariant_itemId_idx_41357140",
+        "table": "itemVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"itemVariant_itemId_idx_41357140\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"itemVariant_itemId_idx_41357140\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"itemVariant_itemId_idx_41357140\"",
+        "sql": "CREATE INDEX \"itemVariant_itemId_idx_41357140\" ON \"public\".\"itemVariant\" (\"itemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"itemVariant_itemId_idx_41357140\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"itemVariant_itemId_idx_41357140\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.marketplaceOrderItem.marketplaceOrderItem_variantId_idx_e16bb45d",
+    "label": "Create index \"marketplaceOrderItem_variantId_idx_e16bb45d\" on \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "marketplaceOrderItem_variantId_idx_e16bb45d",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"marketplaceOrderItem_variantId_idx_e16bb45d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem_variantId_idx_e16bb45d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"marketplaceOrderItem_variantId_idx_e16bb45d\"",
+        "sql": "CREATE INDEX \"marketplaceOrderItem_variantId_idx_e16bb45d\" ON \"public\".\"marketplaceOrderItem\" (\"variantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"marketplaceOrderItem_variantId_idx_e16bb45d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"marketplaceOrderItem_variantId_idx_e16bb45d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.productReview.productReview_variantId_idx_e16bb45d",
+    "label": "Create index \"productReview_variantId_idx_e16bb45d\" on \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "productReview_variantId_idx_e16bb45d",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"productReview_variantId_idx_e16bb45d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview_variantId_idx_e16bb45d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"productReview_variantId_idx_e16bb45d\"",
+        "sql": "CREATE INDEX \"productReview_variantId_idx_e16bb45d\" ON \"public\".\"productReview\" (\"variantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"productReview_variantId_idx_e16bb45d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"productReview_variantId_idx_e16bb45d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.itemVariant.itemVariant_itemId_fkey",
+    "label": "Add foreign key \"itemVariant_itemId_fkey\" on \"itemVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "itemVariant_itemId_fkey",
+        "table": "itemVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"itemVariant_itemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "itemVariant_itemId_fkey",
+          "public",
+          "\"public\".\"itemVariant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"itemVariant_itemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"itemVariant\"\nADD CONSTRAINT \"itemVariant_itemId_fkey\"\nFOREIGN KEY (\"itemId\")\nREFERENCES \"public\".\"item\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"itemVariant_itemId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "itemVariant_itemId_fkey",
+          "public",
+          "\"public\".\"itemVariant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.cartItem.cartItem_variantId_fkey",
+    "label": "Add foreign key \"cartItem_variantId_fkey\" on \"cartItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "cartItem_variantId_fkey",
+        "table": "cartItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"cartItem_variantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cartItem_variantId_fkey",
+          "public",
+          "\"public\".\"cartItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"cartItem_variantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"cartItem\"\nADD CONSTRAINT \"cartItem_variantId_fkey\"\nFOREIGN KEY (\"variantId\")\nREFERENCES \"public\".\"itemVariant\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"cartItem_variantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cartItem_variantId_fkey",
+          "public",
+          "\"public\".\"cartItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.marketplaceOrderItem.marketplaceOrderItem_variantId_fkey",
+    "label": "Add foreign key \"marketplaceOrderItem_variantId_fkey\" on \"marketplaceOrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "marketplaceOrderItem_variantId_fkey",
+        "table": "marketplaceOrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"marketplaceOrderItem_variantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrderItem_variantId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"marketplaceOrderItem_variantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"marketplaceOrderItem\"\nADD CONSTRAINT \"marketplaceOrderItem_variantId_fkey\"\nFOREIGN KEY (\"variantId\")\nREFERENCES \"public\".\"itemVariant\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"marketplaceOrderItem_variantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "marketplaceOrderItem_variantId_fkey",
+          "public",
+          "\"public\".\"marketplaceOrderItem\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.productReview.productReview_variantId_fkey",
+    "label": "Add foreign key \"productReview_variantId_fkey\" on \"productReview\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "productReview_variantId_fkey",
+        "table": "productReview"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"productReview_variantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_variantId_fkey",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"productReview_variantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"productReview\"\nADD CONSTRAINT \"productReview_variantId_fkey\"\nFOREIGN KEY (\"variantId\")\nREFERENCES \"public\".\"itemVariant\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"productReview_variantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productReview_variantId_fkey",
+          "public",
+          "\"public\".\"productReview\""
+        ]
+      }
+    ]
+  }
+]

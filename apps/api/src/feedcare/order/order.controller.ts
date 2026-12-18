@@ -39,7 +39,8 @@ export class OrderController {
     }
     return this.orderService.create({
       phone: request.feedCareMember.phone,
-      itemId: data.itemId,
+      ...(data.itemId ? { itemId: data.itemId } : {}),
+      ...(data.items ? { items: data.items } : {}),
       ...(data.paymentMethod ? { paymentMethod: data.paymentMethod } : {}),
       ...(data.bank ? { bank: data.bank } : {}),
     });
