@@ -17,6 +17,11 @@ updates:
       # sedangkan proyek ini memakai TypeScript 7 (npm ci gagal, lihat PR #8).
       # Hapus aturan ini setelah @nestjs/schematics mendukung TypeScript 7.
       - dependency-name: "@nestjs/schematics"
+      # CLI "prisma" harus memakai @prisma/orm-toolchain yang sama dengan
+      # @prisma/orm-postgres (8.0.0-rc.11). prisma 8.0.0-rc.15 cocok; versi yang
+      # lebih baru menolak menjalankan migrasi (CLI.SECOND_PACKAGE_COPY).
+      # Naikkan prisma dan @prisma/orm-postgres bersamaan secara manual.
+      - dependency-name: "prisma"
     groups:
       dependency-minor-patch:
         update-types: [minor, patch]
