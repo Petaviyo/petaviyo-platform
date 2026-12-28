@@ -47,6 +47,13 @@ Kategori dan jumlah produknya diisi `market.js` dari backend.
 | Harga | 23 px, selalu sejajar di bawah |
 | Tombol | tinggi 46 px, tanpa bayangan |
 
+### Panel Ecosystem (`.eco-launch`, `.eco-shape`, `.eco-pop`)
+- Nama yang tampil selalu "Ecosystem". Judul 36 px (HP 28 px), tanpa garis bawah.
+- Tombol dan panel digambar sebagai satu garis SVG (`outline()` di `eco-bar.js`), jadi tidak ada sambungan. Buka 620 ms, tutup 340 ms, bisa dibalik di tengah jalan. Dengan `prefers-reduced-motion` langsung tampil.
+- Latar `--eco-panel` dengan motif tapak, bintang, hati, dan tulang. Area judul dibiarkan polos supaya terbaca.
+- Gambar kartu rasio sekitar 2,3:1 (`assets/eco-*`). Atur titik fokus lewat `pos` di daftar `ECO`.
+- Keyboard: Enter membuka dan memindah fokus ke kartu pertama, Escape menutup dan mengembalikan fokus ke tombol.
+
 ### Halaman Sahabatku (`.petspace`)
 | Section | Interaksi | Penyimpanan |
 |---|---|---|
