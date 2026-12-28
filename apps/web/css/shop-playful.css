@@ -227,7 +227,7 @@ body[data-view=shop] .side-head,body[data-view=favorites] .side-head{flex:none;d
 #catalog-filters .apply-price:active{transform:translate(1px,2px);box-shadow:none}
 
 @media(max-width:1180px){.pv-counter{gap:9px;padding-inline:12px}.pv-counter button{flex-direction:column;justify-content:center;gap:6px;text-align:center;padding:10px 6px}.pv-counter-txt small{display:none}.pv-counter-txt b{font-size:13px}.pv-slide-copy{padding-left:28px}.pv-dots{left:22px}}
-@media(min-width:761px) and (max-width:1180px){.pv-slide-copy{width:49%}.pv-slide-copy h2{font-size:clamp(27px,3vw,34px)}.pv-slide-media{width:49%}}
+@media(min-width:761px) and (max-width:1180px){.price-presets{display:flex;flex-wrap:wrap}.price-presets button{padding:0 11px}.pv-slide-copy{width:49%}.pv-slide-copy h2{font-size:clamp(27px,3vw,34px)}.pv-slide-media{width:49%}}
 @media(max-width:760px){
  .pv-store{border-radius:24px;box-shadow:4px 4px 0 var(--ink);margin-bottom:20px}
  .pv-awning{height:38px;background-size:79px 38px}
