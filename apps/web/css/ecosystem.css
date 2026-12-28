@@ -32,7 +32,7 @@
 /* 2) Judul beranda ekosistem */
 .ecosystem-nav.eco-bar{--ink:#064e4b;display:block;grid-template-columns:none;overflow:visible;position:static;z-index:auto;padding:20px 0 6px;border:0;background:none;box-shadow:none}
 .ecosystem-nav.eco-bar[hidden],body[data-view=home] .ecosystem-nav.eco-bar,body[data-view=companion] .ecosystem-nav.eco-bar{display:none}
-body[data-view=feed] .ecosystem-nav.eco-bar{max-width:1376px;margin:0 auto;padding-inline:28px}
+body[data-view=feed] .ecosystem-nav.eco-bar{max-width:1432px;margin:0 auto;padding:24px 28px 20px}
 .ecosystem-nav.eco-bar .eco-head{display:flex;align-items:center;gap:16px}
 .ecosystem-nav.eco-bar .eco-head-ico{flex:none;width:62px;height:62px;border-radius:19px;display:grid;place-items:center;background:var(--c);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
 .ecosystem-nav.eco-bar svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

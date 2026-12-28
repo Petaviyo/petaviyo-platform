@@ -54,6 +54,13 @@ Kategori dan jumlah produknya diisi `market.js` dari backend.
 - Gambar kartu rasio sekitar 2,3:1 (`assets/eco-*`). Atur titik fokus lewat `pos` di daftar `ECO`.
 - Keyboard: Enter membuka dan memindah fokus ke kartu pertama, Escape menutup dan mengembalikan fokus ke tombol.
 
+### Halaman FeedCare (`css/feedcare2.css`)
+- Satu skala: jarak antar section `--fc-gap` 28 px (HP 20), jarak dalam `--fc-pad` 28 px (HP 18), sudut `--fc-r` 28 px (HP 24). Garis 3 px untuk section, 2,5 px untuk kartu di dalamnya.
+- Judul section selalu memakai petak ikon 58 px (`.fc2-step`) di kiri.
+- Kartu makanan mengikuti ukuran kartu produk Marketplace. Terpilih: latar hijau muda, cincin `--pv-teal`, tanda centang.
+- Mangkuk di hero menampilkan porsi yang sudah dibagikan. Mangkuk di ringkasan menambahkan porsi dari pilihan.
+- Di bawah 1000 px, ringkasan menjadi bilah di bawah layar dan hilang saat pembayaran terbuka.
+
 ### Halaman Sahabatku (`.petspace`)
 | Section | Interaksi | Penyimpanan |
 |---|---|---|

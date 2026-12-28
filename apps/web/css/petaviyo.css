@@ -52,6 +52,7 @@ body{background:var(--pv-cream);color:var(--pv-deep)}
 /* Kartu & panel memakai Sage tipis di atas Warm Cream */
 .pane-card,.empty-state,.order-card,.member-card{border-color:#cfe0dc}
 .app-footer{color:#4e6b68}
+@media(min-width:761px){.app-wrap .app-footer{margin:30px max(28px,calc(50% - 688px)) 0}}
 .app-footer a{color:var(--pv-teal)}
 .preview-badge{background:var(--pv-orange);color:var(--pv-deep)}
 

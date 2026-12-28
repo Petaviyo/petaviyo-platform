@@ -1,109 +1,249 @@
-/* FeedCare v2: hero ringkas + dampak, panel donasi bertahap, linimasa penyaluran */
-body[data-view="feed"] .page-return{position:static;margin:0 0 14px}
-.fc2{display:grid;gap:20px}
-.fc2-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 190px;gap:22px;align-items:center;padding:24px 26px;border-radius:26px;background:var(--pv-deep);color:#f8f5ec;overflow:hidden}
-.fc2-kicker{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--pv-care,#d7f0db);color:var(--pv-deep)}
-.fc2-hero h1{font:900 34px/1.08 Nunito,system-ui,sans-serif;margin:10px 0 8px;color:#fff}
-.fc2-hero p{margin:0 0 16px;color:#cfe5e1;line-height:1.55;max-width:440px}
-.fc2-hero-actions{display:flex;gap:10px;flex-wrap:wrap}
-.fc2-hero .fc-outline{background:transparent;color:#f8f5ec;border-color:rgba(248,245,236,.45)}
-.fc2-hero img{width:100%;height:190px;object-fit:cover;border-radius:18px}
-.fc2-impact{display:grid;gap:10px;margin:0}
-.fc2-impact div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(248,245,236,.08);border:1px solid rgba(248,245,236,.14)}
-.fc2-impact dt{font-size:13px;color:#cfe5e1}
-.fc2-impact dd{margin:0;font:900 24px/1 Nunito,system-ui,sans-serif;color:var(--pv-orange)}
+/* Halaman FeedCare.
+   Satu skala untuk semua section:
+   - jarak antar section --fc-gap, jarak dalam --fc-pad, sudut --fc-r;
+   - jarak kecil kelipatan 4: 8, 12, 16, 20, 24;
+   - garis 3px untuk section, 2,5px untuk kartu di dalamnya. */
+.fc2{--ink:#064e4b;--soft:#3f5e5b;--fc-gap:28px;--fc-pad:28px;--fc-r:28px;--line:2.5px solid var(--ink)}
+.feedcare-page.fc2{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--fc-gap);padding-bottom:40px;color:var(--ink);font:700 15px/1.5 Nunito,system-ui,sans-serif}
+.fc2 :is(p,h1,h2,h3,dl,dd,figure,ol,ul){margin:0}
+.fc2 .fc-primary,.fc2 .fc-outline{min-height:50px;padding:0 24px;border:var(--line);border-radius:999px;font:800 15.5px/1 Nunito,system-ui,sans-serif;box-shadow:none;transition:background-color .15s,transform .15s}
+.fc2 .fc-primary{background:#f4b66d;color:var(--ink)}
+.fc2 .fc-primary:hover:not(:disabled){background:#ffc988;transform:none}
+.fc2 .fc-outline{background:#fff;color:var(--ink)}
+.fc2 .fc-outline:hover{background:#e4f3d7;transform:none}
+.fc2 .fc-primary svg{width:20px;height:20px;stroke-width:2.2;transition:transform .18s}
+.fc2 .fc-primary:hover svg{transform:translateX(4px)}
 
-.fc2-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
-.fc2-main{display:grid;gap:18px;min-width:0}
-.fc2-block{background:#fff;border:1px solid #e3e8da;border-radius:22px;padding:20px}
-.fc2-block-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
-.fc2-block-head h2{font:900 21px/1.2 Nunito,system-ui,sans-serif;color:var(--pv-deep);margin:0 0 2px}
-.fc2-block-head p{margin:0;color:#4e6b68;font-size:14px}
-.fc2-step{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pv-teal);color:#fff;font-weight:900}
-.fc-payment.fc2-block .fc-section-title{display:flex;align-items:flex-start;gap:12px}
-.fc-payment.fc2-block .fc-status-chip{margin-left:auto}
+/* ---------- 1. Perkenalan: cerita di kiri, panggung di kanan, angka di bawah ---------- */
+.fc3-hero.fc2-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:center;padding:36px;background-color:#cff5e3;border:3px solid var(--ink);border-radius:var(--fc-r);box-shadow:5px 5px 0 var(--ink)}
+.fc3-hero h1{font:400 clamp(38px,4.5vw,64px)/1 'Lilita One',Nunito,sans-serif;color:var(--ink)}
+.fc3-hero .fc2-hero-copy{display:grid;gap:20px;justify-items:start}
+.fc3-hero .fc2-hero-copy p{max-width:560px;font-size:16px;line-height:1.6;color:#2c5754}
+.fc3-hero .fc2-hero-copy p b{color:var(--ink)}
+.fc3-facts{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0}
+.fc3-facts li{position:relative;padding-left:28px;font:800 14.5px/22px Nunito,system-ui,sans-serif}
+.fc3-facts li::before{content:"";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:#0a7a75}
+.fc3-facts li::after{content:"";position:absolute;left:5.5px;top:6.5px;width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg)}
+.fc2-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.fc4-stage{overflow:hidden;background:#fffdf7;border:3px solid var(--ink);border-radius:24px}
+.fc4-stage>img{display:block;width:100%;height:auto;aspect-ratio:2.1;object-fit:cover;border-bottom:3px solid var(--ink)}
+.fc4-stage-row{display:grid;grid-template-columns:172px minmax(0,1fr);gap:20px;align-items:center;padding:16px 24px 18px}
+.fc2 .fc3-bigbowl{display:contents}
+.fc2 .fc3-bigbowl svg,.fc2 .fc2-bowl svg{width:100%;height:auto;stroke:none}
+.fc2 .fc3-bigbowl figcaption{display:grid;gap:4px;align-self:end}
+.fc2 .fc3-bigbowl b{font:400 24px/1.1 'Lilita One',Nunito,sans-serif}
+.fc2 .fc3-bigbowl span{font-size:14px;line-height:1.35;color:var(--soft)}
+.fc4-stage-row{grid-template-areas:"bowl cap" "bowl goal";row-gap:10px}
+.fc4-stage-row svg{grid-area:bowl}.fc4-stage-row figcaption{grid-area:cap}
+.fc4-goal{grid-area:goal;align-self:start;height:16px;border:var(--line);border-radius:999px;background:#fff;overflow:hidden}
+.fc4-goal i{display:block;width:var(--v,0%);height:100%;background:#f4b66d;border-right:2.5px solid var(--ink);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fc4-goal i[data-zero]{border:0}
+.fc3-stations{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fc3-stations>div{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:16px;align-items:center;padding:14px 20px;border:var(--line);border-radius:20px;background:#fff}
+.fc3-stations>div::before{content:"";grid-row:1/3;width:52px;height:52px;border:var(--line);border-radius:16px;background:var(--c) var(--i) center/28px no-repeat}
+.fc3-stations>div::before{order:-2}
+.fc3-stations dd{order:-1;grid-column:2;align-self:end;font:400 30px/1 'Lilita One',Nunito,sans-serif;color:var(--ink)}
+.fc3-stations dt{grid-column:2;align-self:start;margin-top:3px;font-size:14px;line-height:1.25;color:var(--soft)}
+.fc3-stations>div:nth-child(1){--c:#ffe0c2;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064e4b' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E")}
+.fc3-stations>div:nth-child(2){--c:#fff0b3;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064e4b' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 11h18l-2.4 8H5.4zM6 8.5c1-2 3-3 6-3s5 1 6 3'/%3E%3C/svg%3E")}
+.fc3-stations>div:nth-child(3){--c:#ffd6e5;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064e4b' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z'/%3E%3Cpath d='m9 9.7 2.2 2.2L15 8.2'/%3E%3C/svg%3E")}
 
-.fc2-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.fc2-item{position:relative;display:grid;gap:6px;text-align:left;padding:10px;border-radius:18px;border:1.5px solid #e3e8da;background:var(--pv-cream);cursor:pointer;transition:border-color .15s,transform .15s}
-.fc2-item:hover:not(:disabled){transform:translateY(-2px);border-color:var(--pv-teal)}
-.fc2-item[aria-pressed="true"]{border-color:var(--pv-teal);background:#eef8f7;box-shadow:0 0 0 3px rgba(10,122,117,.15)}
-.fc2-item:disabled{opacity:.55;cursor:not-allowed}
-.fc2-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#fff}
-.fc2-item-name{font-weight:800;color:var(--pv-deep);font-size:14px;line-height:1.3}
-.fc2-portion{justify-self:start;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--pv-care,#d7f0db);color:#1c5a2c}
-.fc2-item-foot{display:flex;justify-content:space-between;align-items:baseline}
-.fc2-item-foot strong{color:#b8661a}
-.fc2-item-foot small{color:#4e6b68;font-size:12px}
-.fc2-item i{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--pv-teal);font-style:normal;font-weight:900;box-shadow:0 2px 6px rgba(6,78,75,.15)}
-.fc2-item[aria-pressed="true"] i{background:var(--pv-teal);color:#fff}
+/* ---------- 2. Cara kerja: tiga kartu sama tinggi ---------- */
+.fc3-flow{padding:32px var(--fc-pad) var(--fc-pad);background-color:#fff8ea;border:3px solid var(--ink);border-radius:var(--fc-r);box-shadow:5px 5px 0 var(--ink)}
+.fc3-flow-head p{margin-top:8px;font-size:15.5px;color:var(--soft)}
+.fc3-flow-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;padding:0;margin-top:24px!important}
+.fc3-flow-steps li{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;align-items:center;padding:20px;border:var(--line);border-radius:22px;background:#fff}
+/* anak panah penghubung antar kartu */
+.fc3-flow-steps li:not(:last-child)::after{content:"";position:absolute;z-index:1;right:-29px;top:50%;width:34px;height:34px;margin-top:-17px;border:var(--line);border-radius:50%;background:#f4b66d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064e4b' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat}
+.fc4-flow-art{position:relative;display:grid;place-items:center;width:96px;height:96px;border:var(--line);border-radius:20px;background:var(--c)}
+.feedcare-page .fc4-flow-art svg{width:72px;height:72px;stroke:var(--ink);stroke-width:2.4}
+.fc3-flow-n{position:absolute;left:-12px;top:-12px;display:grid;place-items:center;width:34px;height:34px;border:var(--line);border-radius:50%;background:var(--ink);color:#fff;font:400 17px/1 'Lilita One',Nunito,sans-serif}
+.fc3-flow-steps b{display:block;font:400 21px/1.15 'Lilita One',Nunito,sans-serif}
+.fc3-flow-steps p{margin-top:6px;font-size:14.5px;line-height:1.45;color:var(--soft)}
 
-.fc2-panel{position:sticky;top:96px;display:grid;gap:14px;padding:18px;border-radius:22px;background:#fff6ea;border:1px solid #f6dcb8}
-.fc2-steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;counter-reset:s}
-.fc2-steps li{flex:1;counter-increment:s;font-size:12px;font-weight:800;color:#8b8a80;text-align:center;padding-top:30px;position:relative}
-.fc2-steps li::before{content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#ece6d8;color:#6f6c60}
-.fc2-steps li.on{color:var(--pv-deep)}
-.fc2-steps li.on::before{background:var(--pv-orange);color:var(--pv-deep)}
-.fc2-steps li.done{color:var(--pv-teal)}
-.fc2-steps li.done::before{content:"✓";background:var(--pv-teal);color:#fff}
-.fc2-panel-body{display:flex;gap:12px;align-items:center}
-.fc2-bowl{flex:0 0 92px}
-.fc2-bowl svg{width:100%;height:auto}
-.fc2-panel h2{font:900 17px/1.25 Nunito,system-ui,sans-serif;color:var(--pv-deep);margin:0 0 4px}
-.fc2-panel p{margin:0;font-size:13px;color:#4e6b68}
-.fc2-panel .fc-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px dashed #f0cf9f}
-.fc2-panel .fc-total strong{font:900 24px/1 Nunito,system-ui,sans-serif;color:var(--pv-deep)}
-.fc2-panel .fc-primary{width:100%;justify-content:center}
-.fc2-dedicate{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #f0dfc4;font-size:14px;color:var(--pv-deep);cursor:pointer;margin-bottom:10px}
-.fc2-dedicate .pv-avatar{width:32px;height:32px;font-size:14px}
-.fc2-dedicate input{accent-color:var(--pv-teal);width:18px;height:18px}
+/* ---------- 3. Isi: section utama di kiri, ringkasan di kanan ---------- */
+.fc2-layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:var(--fc-gap);align-items:start}
+.fc2-main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--fc-gap);min-width:0}
+.fc2 .fc2-block{width:100%;max-width:none;margin:0;padding:var(--fc-pad);background:#fff;border:3px solid var(--ink);border-radius:var(--fc-r);box-shadow:5px 5px 0 var(--ink)}
+.fc2 .fc2-block-head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:16px;margin:0 0 24px}
+.fc2-block-head>div{min-width:0;flex:1}
+.fc2-block-head p{margin-top:6px;font-size:15px;line-height:1.4;color:var(--soft)}
+.fc2-step{flex:none;display:grid;place-items:center;width:58px;height:58px;border:var(--line);border-radius:18px;background:var(--c,#ffe0c2)}
+.feedcare-page .fc2-step svg{width:30px;height:30px;stroke-width:2}
 
-.fc2-order{padding:16px 0;border-top:1px solid #eef0e8}
-.fc2-order:first-child{border-top:0;padding-top:0}
-.fc2-order header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
-.fc2-order h3{margin:0 0 2px;font-size:15px;color:var(--pv-deep)}
-.fc2-order p{margin:0;font-size:13px;color:#4e6b68}
-.fc2-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0}
-.fc2-timeline li{position:relative;padding-top:22px;padding-right:8px}
-.fc2-timeline li::before{content:"";position:absolute;top:6px;left:14px;right:0;height:3px;background:#e6e3d8}
+/* kartu makanan: ukuran sama dengan kartu produk Marketplace */
+.fc2-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:20px}
+.fc2-item{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;border:var(--line);border-radius:22px;background:#fff;color:var(--ink);text-align:left;font:inherit;box-shadow:3px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s,background-color .15s}
+.fc2-item:hover:not(:disabled){transform:translateY(-3px);box-shadow:3px 7px 0 var(--ink)}
+.fc2-item:disabled{opacity:.6;cursor:not-allowed;box-shadow:none}
+.fc2-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:var(--line);background:#fff3df}
+.fc2-portion{position:absolute;left:12px;top:12px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:800 13px/1.1 Nunito,system-ui,sans-serif}
+.fc2-item i{position:absolute;right:10px;top:10px;display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:#fff;font:800 18px/1 Nunito,system-ui,sans-serif;font-style:normal;transition:background-color .15s,color .15s}
+.fc2-item-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
+.fc2-item-name{font:400 19px/1.2 'Lilita One',Nunito,sans-serif}
+.fc2-item-per{margin-top:4px;font-size:13px;line-height:1.3;color:var(--soft)}
+.fc2-item-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin-top:auto;padding-top:14px}
+.fc2-item-foot strong{font:400 23px/1.1 'Lilita One',Nunito,sans-serif;color:#d4561a}
+.fc2-item-foot small{font-size:13px;color:var(--soft)}
+.fc2-item[aria-pressed="true"]{background:#e4f7ec;box-shadow:0 0 0 3px #0a7a75,3px 7px 0 3px var(--ink)}
+.fc2-item[aria-pressed="true"] i{background:#0a7a75;color:#fff}
+
+/* ringkasan donasi */
+.fc2-panel{position:sticky;top:104px;overflow:hidden;background:#fff8ea;border:3px solid var(--ink);border-radius:var(--fc-r);box-shadow:5px 5px 0 var(--ink)}
+.fc4-panel-head{padding:18px 24px;background:#0a7a75;border-bottom:3px solid var(--ink);color:#fff;font:400 23px/1.1 'Lilita One',Nunito,sans-serif}
+.fc4-panel-in{display:grid;gap:20px;padding:20px 24px 24px}
+.fc2-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;counter-reset:s}
+.fc2-steps li{position:relative;padding-top:38px;counter-increment:s;text-align:center;font:800 13px/1.2 Nunito,system-ui,sans-serif;color:var(--soft)}
+.fc2-steps li::before{content:counter(s);position:absolute;z-index:1;left:50%;top:0;display:grid;place-items:center;width:30px;height:30px;margin-left:-15px;border:var(--line);border-radius:50%;background:#fff;color:var(--ink)}
+.fc2-steps li:not(:first-child)::after{content:"";position:absolute;right:50%;top:14px;width:100%;border-top:2.5px dashed #9fb8b3}
+.fc2-steps li.on{color:var(--ink)}.fc2-steps li.on::before{background:#f4b66d}
+.fc2-steps li.done::before{content:"✓";background:#0a7a75;color:#fff}
+.fc2-steps li.done+li::after{border-top:2.5px solid #0a7a75}
+.fc2-bowl{display:grid;justify-items:center;gap:8px;padding:16px 16px 14px;border:var(--line);border-radius:20px;background:#cff5e3;text-align:center}
+.fc2 .fc2-bowl svg{max-width:200px}
+.fc2-bowl figcaption{display:grid;gap:3px}
+.fc2-bowl b{font:400 18px/1.15 'Lilita One',Nunito,sans-serif}
+.fc2-bowl span{font-size:13px;line-height:1.35;color:#2c5754}
+.fc2-panel .fc2-panel-body h2{font:400 22px/1.15 'Lilita One',Nunito,sans-serif}
+.fc2-panel .fc2-panel-body p{margin-top:4px;font-size:14px;line-height:1.4;color:var(--soft)}
+.fc2 .fc-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:16px 0 0;border:0;border-top:2.5px dashed #d9c9a8;font-size:15px}
+.fc2 .fc-total strong{font:400 30px/1 'Lilita One',Nunito,sans-serif}
+.fc2 .fc-donor-form{display:grid;gap:12px}
+.fc2 .fc-donor-form .fc-primary{width:100%;margin:0}
+.fc2-dedicate{display:flex;align-items:center;gap:10px;padding:10px 14px;border:var(--line);border-radius:16px;background:#fff;cursor:pointer}
+.fc2 .fc-donor-form .fc2-dedicate{font-size:14px}
+.fc2 .fc2-dedicate input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:#0a7a75}
+.fc2-dedicate .pv-avatar{width:34px;height:34px;font-size:14px}
+.fc2 .fc-member-line,.fc2 .fc-preview-note{font-size:13.5px;line-height:1.4;color:var(--soft)}
+.fc2 .fc-preview-note{text-align:center}
+
+/* pembayaran */
+.fc2 .fc-payment .fc-status-chip{margin-left:auto;padding:9px 14px;border:var(--line);font:800 13.5px/1 Nunito,system-ui,sans-serif}
+.fc2 .fc-payment-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:var(--fc-pad);align-items:start}
+.fc2 .fc-pay-info{display:grid;gap:16px}
+.fc2 .fc-pay-info .fc-total{padding:16px 20px;border:var(--line);border-radius:18px;background:#fff8ea}
+.fc2 .fc-pay-info p{margin:0}
+.fc2 .fc-countdown{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-radius:18px;background:#ffe0c2}
+.fc2 .fc-countdown strong{font-size:26px}
+.fc2 .fc-proof-form{display:grid;gap:8px}
+.fc2 .fc-proof-form label{font-size:14px}
+.fc2 .fc-proof-form label:not(:first-child){margin-top:8px}
+.fc2 .fc-proof-form input{min-height:48px;border:var(--line);background:#fff}
+.fc2 .fc-proof-form .fc-primary{margin-top:12px}
+.fc2 .fc-qris{padding:16px;border:var(--line)}
+.fc2 .fc-qris figcaption{margin-top:12px;font-size:13.5px}
+.fc4-pay-how{display:grid;gap:8px;list-style:none;padding:0;counter-reset:p}
+.fc4-pay-how li{position:relative;padding:2px 0 2px 38px;counter-increment:p;line-height:1.45}
+.fc4-pay-how li::before{content:counter(p);position:absolute;left:0;top:0;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;background:#cff5e3;font:800 13px/1 Nunito,system-ui,sans-serif}
+/* saat membayar, tombol donasi disembunyikan supaya pesanan tidak dibuat dua kali */
+.fc2-panel:has(.fc2-steps li.done) .fc-donor-form{display:none}
+
+/* buku stiker */
+.fc3-book-count{margin-bottom:16px!important;color:var(--soft)}
+.fc3-book-count b{font:400 24px/1 'Lilita One',Nunito,sans-serif;color:var(--ink)}
+.fc3-book{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fc3-card{container-type:inline-size;padding:20px;border:var(--line);border-radius:22px;background:#f1faf4}
+.fc3-card:last-child:nth-child(odd){grid-column:1/-1}
+.fc3-card.is-failed{background:#f7f4ec}
+.fc3-card-top{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center}
+.fc3-card h3{font:400 20px/1.15 'Lilita One',Nunito,sans-serif}
+.fc3-card header p{margin-top:4px;font-size:14px;line-height:1.35;color:var(--soft)}
+.fc2 .fc3-card .fc-outline{min-height:42px;padding:0 18px;font-size:14px}
+.fc3-sticker{display:block;width:76px;height:76px;border:4px solid #fff;outline:2.5px solid var(--ink);border-radius:50%;object-fit:cover}
+.fc3-sticker.empty{display:grid;place-items:center;border:var(--line);border-style:dashed;outline:0;background:#fff;color:#4e7f79;font:400 32px/1 'Lilita One',Nunito,sans-serif}
+.fc3-sticker.fail{color:#b4533a}
+.fc2-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin-top:20px!important}
+.fc2-timeline li{position:relative;padding:30px 12px 0 0}
+.fc2-timeline li::before{content:"";position:absolute;left:10px;right:-10px;top:9px;height:3px;background:#cddad3}
 .fc2-timeline li:last-child::before{display:none}
-.fc2-timeline li span{position:absolute;top:0;left:0;width:15px;height:15px;border-radius:50%;background:#e6e3d8;border:2px solid #fff;box-shadow:0 0 0 1px #d6d2c4}
-.fc2-timeline li.done span{background:var(--pv-teal);box-shadow:0 0 0 1px var(--pv-teal)}
-.fc2-timeline li.done::before{background:var(--pv-teal)}
-.fc2-timeline li.now span{background:var(--pv-orange);box-shadow:0 0 0 4px rgba(244,182,109,.35)}
-.fc2-timeline li.fail span{background:#d0563f;box-shadow:0 0 0 1px #d0563f}
-.fc2-timeline b{display:block;font-size:13px;color:var(--pv-deep);line-height:1.3}
-.fc2-timeline li.off b{color:#9a988e;font-weight:600}
-.fc2-timeline small{font-size:12px;color:#4e6b68}
-.fc2-photos{display:flex;gap:8px;margin-top:12px}
-.fc2-photos img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+.fc2-timeline li>span{position:absolute;left:0;top:0;width:21px;height:21px;border:var(--line);border-radius:50%;background:#fff}
+.fc2-timeline li.done::before{background:#0a7a75}
+.fc2-timeline li.done>span{background:#0a7a75}
+.fc2-timeline li.now>span{background:#f4b66d;box-shadow:0 0 0 4px #f4b66d59}
+.fc2-timeline li.fail>span{background:#d0563f}
+.fc2-timeline li.off>span{border-color:#9fb8b3}
+.fc2-timeline b{display:block;font:800 14px/1.3 Nunito,system-ui,sans-serif}
+.fc2-timeline li.off b{color:#5c7472}
+.fc2-timeline small{display:block;margin-top:2px;font-size:13px;color:var(--soft)}
+@container (max-width:520px){
+ .fc2-timeline{grid-template-columns:1fr;gap:14px}
+ .fc2-timeline li{padding:0 0 0 34px;min-height:21px}
+ .fc2-timeline li::before{left:9px;right:auto;top:20px;bottom:-15px;width:3px;height:auto}
+}
+.fc2-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fc2-photos img{width:84px;height:84px;object-fit:cover;border:var(--line);border-radius:16px}
+.fc2 .fc-plan-empty{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding:20px 24px;border:2.5px dashed #7fa9a3;border-radius:20px;background:#f1faf4;font-size:15px}
+.fc2 .fc-plan-empty .fc-outline{flex:none}
+.fc2 .fc-loading{padding:24px;border:2.5px dashed #7fa9a3;border-radius:20px;background:#f1faf4}
 
-@media(max-width:1100px){.fc2-hero{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}.fc2-hero img{display:none}}
-@media(max-width:900px){
- .fc2-layout{grid-template-columns:1fr}
- .fc2-panel{position:sticky;top:auto;bottom:72px;z-index:6;padding:12px 14px;gap:10px;box-shadow:0 10px 28px rgba(6,78,75,.18)}
- .fc2-panel .fc2-bowl,.fc2-panel .fc-preview-note{display:none}
+/* tanya jawab */
+.fc2 .fc-faq .fc4-faq-list{display:grid;gap:12px}
+.fc2 .fc-faq details{padding:0;border:var(--line);border-radius:18px;background:#fff;overflow:hidden}
+.fc2 .fc-faq details[open]{background:#fff8ea}
+.fc2 .fc-faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 16px 12px 20px;list-style:none;font:800 16px/1.3 Nunito,system-ui,sans-serif}
+.fc2 .fc-faq summary::-webkit-details-marker{display:none}
+.fc2 .fc-faq summary::after{content:"";flex:none;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23064e4b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/17px no-repeat;transition:transform .2s}
+.fc2 .fc-faq details[open] summary::after{transform:rotate(180deg);background-color:#f4b66d}
+.fc2 .fc-faq summary:hover{background:#e4f3d7}
+.fc2 .fc-faq details p{max-width:720px;margin:0;padding:0 20px 18px;font-size:15px;line-height:1.6;color:var(--soft)}
+
+@media(max-width:1280px){
+ .fc2-layout{grid-template-columns:minmax(0,1fr) 312px}
+ .fc3-flow-steps li{grid-template-columns:1fr;gap:16px;align-content:start}
+}
+@media(max-width:1000px){
+ .fc2{--fc-gap:24px;--fc-pad:24px}
+ .fc3-hero.fc2-hero{padding:28px;gap:24px}
+ .fc4-stage-row{grid-template-columns:110px minmax(0,1fr);gap:8px 16px;padding:14px 16px}
+ .fc2 .fc3-bigbowl b{font-size:20px}
+ .fc3-stations>div{padding:12px 14px;column-gap:12px}
+ .fc2-layout{grid-template-columns:minmax(0,1fr)}
+ .fc2-panel{top:auto;bottom:16px;z-index:6}
+ .fc4-panel-head,.fc2-steps,.fc2-bowl,.fc2 .fc-preview-note{display:none}
+ .fc4-panel-in{grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;padding:16px 20px}
+ .fc2 .fc2-panel .fc-total{padding:0;border:0}
+ .fc2 .fc-donor-form,.fc2-panel .fc-save-result{grid-column:1/-1}
+ .fc2-panel:has(.fc-donor-form[hidden]) .fc-total,.fc2-panel:has(.fc2-steps li.done){display:none}
+ .fc2 .fc-payment-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
- .fc2-hero{grid-template-columns:1fr;padding:20px}
- .fc2-hero h1{font-size:28px}
- .fc2-impact{grid-template-columns:repeat(3,minmax(0,1fr))}
- .fc2-impact div{flex-direction:column;align-items:flex-start;gap:4px;padding:10px}
- .fc2-impact dt{font-size:11px}.fc2-impact dd{font-size:20px}
- .fc2-block{padding:16px;border-radius:18px}
- .fc2-items{grid-template-columns:repeat(2,minmax(0,1fr))}
- .fc2-timeline{grid-template-columns:1fr;gap:12px}
- .fc2-timeline li{padding:0 0 0 26px}
- .fc2-timeline li::before{top:16px;bottom:-14px;left:6px;right:auto;width:3px;height:auto}
- .fc2-order header{flex-direction:column}
+ .fc2{--fc-gap:20px;--fc-pad:18px;--fc-r:24px}
+ .feedcare-page.fc2{padding-bottom:84px}
+ .fc3-hero.fc2-hero{grid-template-columns:minmax(0,1fr);padding:20px 18px 18px;gap:20px}
+ .fc3-hero .fc2-hero-copy{gap:16px}
+ .fc3-hero .fc2-hero-copy p{font-size:15px}
+ .fc2-hero-actions{width:100%}.fc2-hero-actions>*{flex:1 1 auto}
+ .fc3-stations{gap:10px}
+ .fc3-stations>div{grid-template-columns:1fr;justify-items:center;padding:12px 6px;text-align:center}
+ .fc3-stations>div::before{grid-row:auto;width:40px;height:40px;border-radius:13px;background-size:22px;margin-bottom:8px}
+ .fc3-stations dd,.fc3-stations dt{grid-column:1}
+ .fc3-stations dd{font-size:25px}.fc3-stations dt{font-size:12.5px}
+ .fc3-flow{padding:22px 18px 18px}
+ .fc3-flow-steps{grid-template-columns:minmax(0,1fr);gap:22px}
+ .fc3-flow-steps li{grid-template-columns:76px minmax(0,1fr);align-items:center;padding:16px}
+ .fc3-flow-steps li:not(:last-child)::after{right:auto;left:37px;top:auto;bottom:-29px;margin:0;transform:rotate(90deg)}
+ .fc4-flow-art{width:76px;height:76px}.feedcare-page .fc4-flow-art svg{width:56px;height:56px}
+ .fc2 .fc2-block-head{gap:12px;margin-bottom:18px;align-items:flex-start}
+ .fc2 .fc-payment .fc2-block-head{flex-wrap:wrap}.fc2 .fc-payment .fc2-block-head>div{flex:1 1 calc(100% - 60px)}.fc2 .fc-payment .fc-status-chip{margin-left:0}
+ .fc2-step{width:46px;height:46px;border-radius:15px}.feedcare-page .fc2-step svg{width:25px;height:25px}
+ .fc2-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .fc2-item-body{padding:12px}
+ .fc2-item-name{font-size:17px}.fc2-item-foot strong{font-size:20px}
+ .fc2-portion{left:8px;top:8px;padding:5px 9px;font-size:12px}
+ .fc2-item i{right:8px;top:8px;width:30px;height:30px}
+ .fc2-panel{bottom:78px;border-radius:20px;box-shadow:3px 3px 0 var(--ink)}
+ .fc4-panel-in{padding:12px 14px;gap:10px 12px}
+ .fc2-panel .fc2-panel-body h2{font-size:18px}
+ .fc2-panel [data-fc-summary-copy],.fc2-panel .fc-member-line{display:none}
+ .fc2 .fc2-panel .fc-total>span{display:none}
+ .fc2 .fc2-panel .fc-total strong{font-size:23px}
+ .fc2 .fc-donor-form{gap:8px}.fc2-dedicate{padding:0;border:0;background:none}.fc2-dedicate .pv-avatar{width:28px;height:28px}
+ .fc2 .fc-donor-form .fc-primary{min-height:46px}
+ .fc3-book{grid-template-columns:minmax(0,1fr);gap:14px}
+ .fc3-card{padding:16px}
+ .fc3-card-top{grid-template-columns:60px minmax(0,1fr);gap:12px}
+ .fc3-sticker{width:60px;height:60px}
+ .fc3-card-top .fc-outline{grid-column:1/-1}
+ .fc2 .fc-plan-empty{flex-wrap:wrap;padding:18px}
 }
-@media(max-width:760px){
- .fc2-panel{gap:8px;padding:10px 12px;border-radius:18px}
- .fc2-steps,.fc2-panel [data-fc-summary-copy],.fc2-panel .fc-member-line{display:none}
- .fc2-panel-body{min-width:0}.fc2-panel-body>div{min-width:0}
- .fc2-panel h2{font-size:14px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .fc2-panel .fc-total{padding-top:6px;border-bottom:0;margin:0}.fc2-panel .fc-total strong{font-size:20px}
- .fc2-panel:has(.fc-donor-form[hidden]) .fc-total{display:none}
- .fc2-dedicate{padding:6px 10px;margin-bottom:8px;font-size:13px}
- .fc2-panel .fc-primary{min-height:44px;margin:0}
- .fc2-item img{aspect-ratio:16/10}
-}
+@media(prefers-reduced-motion:reduce){.fc2 *{transition:none!important}}
