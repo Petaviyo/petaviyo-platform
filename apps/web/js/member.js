@@ -76,9 +76,11 @@ async function setQuantity(line, quantity) {
 }
 
 // Katalog marketplace + nama kategori (backend memberi categoryId).
+let categoryNames = [];
 async function loadProducts() {
   const [items, categories] = await Promise.all([api('catalog/items/marketplace'), api('marketplace/categories').catch(() => [])]);
   const names = new Map((Array.isArray(categories) ? categories : []).map(c => [c.id, c.name]));
+  categoryNames = [...names.values()].filter(Boolean).map(String);
   return (Array.isArray(items) ? items : []).map(p => ({ ...p, categoryName: p.categoryName || names.get(p.categoryId) || 'Lainnya' }));
 }
 
@@ -151,5 +153,5 @@ document.addEventListener('click', e => {
 document.addEventListener('DOMContentLoaded', renderPanel);
 
 window.PetaviyoMember = { ready, current: () => member, refresh, login, register, logout, requireLogin, openLogin };
-window.PetaviyoCart = { loadProducts, getCart, addToCart, setQuantity };
+window.PetaviyoCart = { loadProducts, categoryNames: () => categoryNames, getCart, addToCart, setQuantity };
 })();

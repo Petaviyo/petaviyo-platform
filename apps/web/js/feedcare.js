@@ -53,7 +53,7 @@ function render(c) {
  <ul class="fc3-facts" aria-label="Yang perlu kamu tahu"><li>Stok resmi Petaviyo</li><li>Bayar lewat QRIS</li><li>Ada foto penyaluran</li></ul>
  <div class="fc2-hero-actions"><button class="fc-primary" data-fc-jump="fc-choose">Pilih makanan${c.icon('arrow')}</button><button class="fc-outline" data-fc-jump="fc-my-orders">Buku stikerku</button></div></div>
  <figure class="fc3-bigbowl" data-fc-bigbowl>${bigBowl(0)}</figure>
- <dl class="fc2-impact fc3-stations" data-fc-impact aria-label="Dampak donasimu"><div><dt>Donasimu</dt><dd data-impact="orders">–</dd></div><div><dt>Porsi dibagikan</dt><dd data-impact="meals">–</dd></div><div><dt>Sudah disalurkan</dt><dd data-impact="delivered">–</dd></div></dl>
+ <dl class="fc2-impact fc3-stations" data-fc-impact aria-label="Dampak donasimu"><div><dt>Donasimu</dt><dd data-impact="orders">0</dd></div><div><dt>Porsi dibagikan</dt><dd data-impact="meals">0</dd></div><div><dt>Sudah disalurkan</dt><dd data-impact="delivered">0</dd></div></dl>
 </section>
 <section class="fc3-flow" id="fc-flow" aria-labelledby="fc3-flow-title">
  <div class="fc3-flow-head"><h2 id="fc3-flow-title">Dari pilihanmu ke mangkuk mereka</h2><p>Tiga tahap yang dilalui setiap donasi. Kamu bisa mengikuti semuanya dari halaman ini.</p></div>
@@ -75,7 +75,7 @@ function render(c) {
   <ol class="fc2-steps" aria-label="Langkah donasi"><li data-step="1" class="on">Pilih</li><li data-step="2">Bayar</li><li data-step="3">Ikuti kabar</li></ol>
   <div class="fc2-panel-body"><div class="fc2-bowl" data-fc-bowl>${bowl(5)}</div>
   <div><h2 id="fc-summary-title">Belum ada pilihan</h2><p data-fc-summary-copy>Pilih makanan untuk mulai berbagi.</p></div></div>
-  <div class="fc-total"><span>Total</span><strong data-fc-total>—</strong></div>
+  <div class="fc-total"><span>Total</span><strong data-fc-total>Rp0</strong></div>
   <form class="fc-donor-form" data-fc-donor hidden novalidate>
    ${pet ? `<label class="fc2-dedicate"><input type="checkbox" name="dedicate" checked>${window.PetaviyoPets.avatar(pet)}<span>Donasi atas nama <b>${c.esc(pet.name)}</b></span></label>` : ''}
    <p class="fc-member-line" data-fc-member></p>
@@ -178,7 +178,7 @@ function mount(root, c, initial) {
     const delivered = Object.values(dists).filter(d => d?.submission).length;
     const set = (k, v) => { box.querySelector(`[data-impact="${k}"]`).textContent = v; };
     const bb = $('[data-fc-bigbowl]'); if (bb) bb.innerHTML = bigBowl(member() && orders ? meals : 0);
-    set('orders', member() && orders ? paid.length : '–'); set('meals', member() && orders ? '±' + meals : '–'); set('delivered', member() && orders ? delivered : '–');
+    set('orders', member() && orders ? paid.length : 0); set('meals', member() && orders ? '±' + meals : 0); set('delivered', member() && orders ? delivered : 0);
   };
 
   const showError = (el, text) => { el.textContent = text; el.hidden = !text; };

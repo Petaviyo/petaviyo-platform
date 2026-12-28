@@ -124,8 +124,6 @@ main:has(#dashboard:not([hidden])){max-width:none;padding:0}
 /* Statistik */
 .admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 26px}
 .admin-stats article{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:108px;padding:18px 20px;border:2.5px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:4px 5px 0 var(--ink);overflow:hidden}
-.admin-stats article::after{content:'';position:absolute;right:-22px;bottom:-22px;width:92px;height:92px;border-radius:50%;background:var(--c);opacity:.9}
-.admin-stats article:nth-child(1){--c:var(--sun)}.admin-stats article:nth-child(2){--c:#9fe0b4}.admin-stats article:nth-child(3){--c:#ffb59a}
 .admin-stats span{position:relative;z-index:1;font-size:13px;color:var(--muted)}
 .admin-stats strong{position:relative;z-index:1;font-size:40px;line-height:1}
 /* Cari + tabel */
@@ -175,4 +173,4 @@ tbody tr:nth-child(3n+2) .prod-thumb{background:#bfe9ff}tbody tr:nth-child(3n) .
 .admin-main :is([data-panel=distribution],[data-panel=feedcare],[data-panel=market-pay]) .section-heading h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .admin-main :is([data-panel=distribution],[data-panel=feedcare],[data-panel=market-pay]) .section-heading{justify-content:flex-end;margin:-6px 0 6px}
 .admin-main :is(.dist-photos,.dist-steps,.evidence-preview) li{border-bottom:0;padding:0}
-@media(max-width:900px){.admin-stats article::after{width:54px;height:54px;right:-16px;bottom:-16px}.admin-main :is([data-panel=distribution],[data-panel=feedcare],[data-panel=market-pay]) .section-heading{margin:0 0 10px;justify-content:flex-start}}
+@media(max-width:900px){.admin-main :is([data-panel=distribution],[data-panel=feedcare],[data-panel=market-pay]) .section-heading{margin:0 0 10px;justify-content:flex-start}}
