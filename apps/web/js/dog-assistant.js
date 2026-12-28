@@ -19,7 +19,7 @@
     else if(/groom|mandi|bulu|perawatan/.test(q)){message='Jelajahi jenis perawatan di bagian layanan. Daftar penyedia dan pemesanan belum tersedia.';route='groom';label='Lihat layanan perawatan'}
     else if(/klinik|dokter|kesehatan|sakit|veterin/.test(q)){message='Untuk mencari layanan kesehatan hewan, buka bagian Klinik Hewan.';route='vet';label='Buka Klinik Hewan'}
     else if(/hotel|titip/.test(q)){message='Bagian Pet Hotel mengenalkan layanan penitipan hewan. Ketersediaan tempat belum ditampilkan.';route='hotel';label='Buka Pet Hotel'}
-    else if(/adopsi|adopt/.test(q)){message='Kamu bisa membuka ekosistem Adopsi untuk melihat informasi yang tersedia.';route='adopt';label='Buka Adopsi'}
+    else if(/adopsi|adopt/.test(q)){message='Kamu bisa membuka ecosystem Adopsi untuk melihat informasi yang tersedia.';route='adopt';label='Buka Adopsi'}
     else if(/komunitas|teman|diskusi/.test(q)){message='Pilih ruang berbagi cerita dengan sesama pecinta hewan di Komunitas.';route='community';label='Buka Komunitas'}
     else if(/event|agenda|acara/.test(q)){message='Agenda komunitas akan ditampilkan di bagian Event setelah tersedia.';route='event';label='Lihat Event'}
     else if(/artikel|baca|panduan/.test(q)){message='Ada ringkasan bacaan tentang nutrisi, kesehatan, dan grooming di Artikel & Edukasi.';route='articles';label='Buka Artikel & Edukasi'}
