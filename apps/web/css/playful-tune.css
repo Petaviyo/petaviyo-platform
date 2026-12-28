@@ -27,8 +27,6 @@
 .pm-trow:nth-child(even)::after{background:#ffd27a}
 
 /* ---------- Aksen warna logo pada komponen hijau Petaviyo ---------- */
-/* Penanda stabilo kuning-oranye di judul section */
-.pv-block-head h2,.catalog-heading h2,.fc3-flow-head h2,.pm-head h2,.fc2-choose h2,.eco-panel-head strong{background:linear-gradient(transparent 60%,#ffd23f 60%,#ffd23f 88%,transparent 88%);padding:0 4px;margin-left:-4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* Tombol hijau dengan bayangan oranye */
 .product-buy,.primary,.hvf-foot .is-ready,.pv-side .primary{box-shadow:3px 3px 0 #f47b20!important}
 .product-buy:hover,.primary:hover{background:#0a7a75;box-shadow:4px 4px 0 #a0612b!important}
