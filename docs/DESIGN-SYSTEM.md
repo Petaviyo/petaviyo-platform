@@ -33,6 +33,20 @@ Kategori dan jumlah produknya diisi `market.js` dari backend.
 - Kanopi (`.pv-awning`), etalase tiga slide (`.pv-carousel`), dan meja dengan tepat lima fitur (`.pv-counter`). Kanopi dan meja tetap saat slide berganti.
 - Warna slide: `peach`, `mint`, `sun`.
 
+### Pilihan pil (`.pv-tabs`, `.category-chips`)
+- Tinggi 40-44 px, Nunito 800 14 px, garis 2,5 px. Terpilih: isi `--pv-deep`, teks putih. Tanpa bayangan.
+- `.pv-tabs` untuk urutan (satu bingkai), `.category-chips` untuk kategori (pil terpisah).
+
+### Kartu produk (`.pv-shop-body .product-card`)
+| Bagian | Ukuran |
+|---|---|
+| Foto | rasio 4:3 |
+| Isi | jarak dalam 16 px (HP 12 px) |
+| Kategori, info stok | 13 px |
+| Nama | 19 px, maksimal 2 baris |
+| Harga | 23 px, selalu sejajar di bawah |
+| Tombol | tinggi 46 px, tanpa bayangan |
+
 ### Halaman Sahabatku (`.petspace`)
 | Section | Interaksi | Penyimpanan |
 |---|---|---|
