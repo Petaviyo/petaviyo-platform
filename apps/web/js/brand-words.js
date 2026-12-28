@@ -4,7 +4,7 @@
 function paintBrand(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
   const parent=node.parentElement;
-  if(!parent||parent.closest('script,style,textarea,input,svg,.brand,.admin-logo,.city-brand,.petaviyo-word,[contenteditable]'))return NodeFilter.FILTER_REJECT;
+  if(!parent||parent.closest('script,style,textarea,input,svg,.brand,.admin-logo,.petaviyo-word,[contenteditable]'))return NodeFilter.FILTER_REJECT;
   return /petaviyo/i.test(node.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
  }});
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);

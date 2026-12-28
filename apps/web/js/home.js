@@ -141,10 +141,10 @@ const railControls = `<div class="hv-rail-ctl"><button type="button" class="hv-c
 const progress = '<div class="hv-progress" aria-hidden="true"><i></i></div>';
 
 function productShelf(c) {
-  const cats = ['Semua', 'Makanan', 'Aksesori', 'Mainan', 'Perawatan'];
+  const cats = ['Semua', ...c.categories];
   return `<section class="hv-shelf" aria-labelledby="hv-shop-title" data-rail-root="shop">
     <div class="hv-shelf-head"><div><h2 id="hv-shop-title">Isi tas belanja sahabatmu.</h2>
-      <div class="hv-chips" role="group" aria-label="Kategori produk">${cats.map((k, i) => `<button type="button" data-rail-cat="${k}" aria-pressed="${i === 0}">${k}</button>`).join('')}</div></div>${railControls}</div>
+      <div class="hv-chips" role="group" aria-label="Kategori produk">${cats.map((k, i) => `<button type="button" data-rail-cat="${c.esc(k)}" aria-pressed="${i === 0}">${c.esc(k)}</button>`).join('')}</div></div>${railControls}</div>
     <div class="hv-rail"><div class="hv-track" tabindex="0" aria-label="Daftar produk, geser ke samping" data-track>${c.products.map(c.productCard).join('')}${endCard()}</div></div>${progress}</section>`;
 }
 const endCard = () => `<a class="hv-end" href="#shop" data-end-shop><span>${paw(0, 0, 1, '#f4b66d').replace('<g ', '<svg viewBox="-14 -16 28 30" width="54" height="58" aria-hidden="true"><g ').replace('</g>', '</g></svg>')}</span><strong>Masih banyak lagi.</strong><em>Buka Marketplace</em></a>`;
@@ -172,7 +172,7 @@ function feed() {
     <figure class="hvf-bowl fc3-bigbowl" data-feed-bowl aria-live="polite">${bowl}</figure>
     <div class="hvf-picker">
       <label class="sr-only" for="hvf-range">Jumlah porsi</label>
-      <input id="hvf-range" class="hv-range hvf-range" type="range" min="0" max="0" step="1" value="0" data-feed-range disabled>
+      <input id="hvf-range" class="hv-range hvf-range" type="range" min="0" max="0" step="1" value="0" style="--p:0%" data-feed-range disabled>
       <div class="hvf-stops" data-feed-stops></div>
       <div class="hvf-custom"><label for="hvf-custom">Atur sendiri</label><div class="hvf-step"><button type="button" data-feed-step="-1" aria-label="Kurangi porsi">−</button><input id="hvf-custom" type="number" inputmode="numeric" min="1" step="1" placeholder="10" data-feed-custom><button type="button" data-feed-step="1" aria-label="Tambah porsi">+</button></div><span>porsi</span><small data-feed-hint aria-live="polite"></small></div>
     </div>
@@ -202,7 +202,7 @@ function render(c) {
   const townDrawer = () => `<details class="layout-town-drawer"><summary>Jelajahi sepuluh ekosistem di kota Petaviyo</summary>${town()}</details>`;
   const portal = () => `<section class="hy-hero"><div><span class="hy-label">Your Pet Ecosystem</span><h1>Untuk kebutuhan mereka.<br>Untuk tenangmu juga.</h1><p>Temukan produk, perawatan, dan teman berbagi. Urus kebutuhan sahabatmu dari satu tempat.</p><div class="hy-actions"><button class="hv-btn" data-route="shop">Jelajahi produk</button><button class="hv-btn hv-btn-ghost" data-route="groom">Cari layanan</button></div></div><img src="assets/hero-illustrated.webp" alt="Anjing dan kucing sahabat Petaviyo"></section>`;
   const oldCats = () => `<section class="hy-cats" aria-label="Akses kebutuhan">${[['shop','Marketplace'],['vet','Veterinary'],['groom','Grooming'],['hotel','Hotel'],['adopt','Adoption'],['community','Community'],['feed','FeedCare'],['event','Events']].map(([r,t])=>`<button data-route="${r}"><span>${c.icon(r)}</span>${t}</button>`).join('')}</section>`;
-  const cats = () => mode === 'hy-three' ? town().replace('Jelajahi kota Petaviyo</h2>','Jelajahi kota <span class="city-brand"><span>Pet</span><span>Hub</span></span></h2>') : town();
+  const cats = town;
   const personal = () => `<section class="hy-personal"><div class="hy-personal-title"><span class="hy-label">Ruang pribadimu</span><h2>${c.pet ? 'Halo, teman '+petName+'!' : 'Halo, teman Petaviyo!'}</h2><p>${c.pet ? 'Profil dan rutinitas sahabatmu selalu dekat.' : 'Punya hewan kesayangan? Mulai dari profilnya.'}</p></div><div class="hy-personal-pet"><span>${c.petAvatar()}</span><div><strong>${c.pet ? petName : 'Hewan Saya'}</strong><small>${c.pet ? c.esc(c.pet.type)+' · '+c.petAge() : 'Kenalkan sahabatmu'}</small></div><button class="hv-btn hv-btn-sm hv-btn-ghost" data-route="passport">${c.pet ? 'Buka profil' : 'Tambah profil'}</button></div><div class="hy-personal-care"><span>${c.icon('event')}</span><div><strong>${c.upcoming.length ? c.esc(c.upcoming[0].type) : 'Belum ada pengingat'}</strong><small>${c.upcoming.length ? c.reminderDate(c.upcoming[0]) : 'Atur rutinitas perawatan mereka.'}</small></div><button class="hv-btn hv-btn-sm hv-btn-ghost" ${c.pet ? 'data-new-reminder' : 'data-route="passport"'}>${c.pet ? 'Atur jadwal' : 'Mulai'}</button></div><button class="hy-all" data-route="activity">Lihat aktivitas saya</button></section>`;
   const features = () => `<section class="hy-features"><div class="hy-section-head"><h2>Perawatan untuk setiap kebutuhan</h2><button data-route="categories">Semua layanan</button></div><div class="hy-feature-grid">${[['grooming-illustrated.webp','groom','Bersih, rapi, nyaman.','Grooming'],['vet-illustrated.webp','vet','Teman menjaga sehat.','Veterinary'],['hotel-illustrated.webp','hotel','Singgah saat kamu pergi.','Hotel']].map(([im,r,t,l])=>`<button data-route="${r}"><img src="assets/${im}" alt="${l}"><span><small>${l}</small><h3>${t}</h3></span></button>`).join('')}</div></section>`;
   const communityCard = () => `<section class="hy-community"><img src="assets/community-illustrated.webp" alt="Komunitas pecinta hewan"><div><span class="hy-label">Bertemu dan berbagi</span><h2>Ada teman untuk setiap cerita.</h2><p>Temukan komunitas pecinta hewan dan kegiatan bersama.</p><button class="hv-btn hv-btn-ghost" data-route="community">Buka komunitas</button></div></section>`;
