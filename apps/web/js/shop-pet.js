@@ -135,19 +135,19 @@ function top(ctx, products) {
   const P = Pets(); const pet = P?.active();
   queueMicrotask(() => paintSide(ctx, products));
   const slides = SLIDES(pet);
-  const banner = `<section class="pv-promo" aria-label="Promo Marketplace">
-<div class="pv-carousel" data-carousel><div class="pv-slides" data-slides>${slides.map((x, i) => `<article class="pv-slide ${x.tone}" aria-roledescription="slide" aria-label="${i + 1} dari ${slides.length}"><div class="pv-slide-copy"><span>${x.kicker}</span><h2>${x.title}</h2><p>${x.text}</p><button type="button" ${x.cta[1]}>${x.cta[0]}</button></div><div class="pv-slide-media${x.video ? ' is-video' : ''}"><img src="${x.img}" alt="" loading="${i ? 'lazy' : 'eager'}">${x.video ? '<span class="pv-play" aria-hidden="true"></span><em>Video segera hadir</em>' : ''}</div></article>`).join('')}</div>
-<div class="pv-dots" role="group" aria-label="Pilih banner">${slides.map((_, i) => `<button type="button" data-slide="${i}" aria-label="Banner ${i + 1}" aria-pressed="${!i}"></button>`).join('')}</div></div></section>`;
-  // Pintasan (seperti baris layanan di bawah banner)
+  // Lima fitur belanja: bagian dari banner, berjajar di meja toko.
   const quick = [
-    ['cocok', pet ? 'Cocok untuk ' + esc(pet.name) : 'Cocok untukmu', 'data-sort-tab="recommended"', '#d7f0db'],
-    ['hemat', 'Harga hemat', 'data-sort-tab="low"', '#ffe0c2'],
-    ['habis', 'Stok terbatas', 'data-jump="pv-limited"', '#ffd6e5'],
-    ['ulang', 'Beli lagi', 'data-route="orders"', '#d6ebff'],
-    ['porsi', 'Hitung porsi', pet ? `data-pet-edit="${esc(pet.id)}"` : 'data-pet-new', '#fff0b3'],
+    ['cocok', pet ? 'Cocok untuk ' + esc(pet.name) : 'Cocok untukmu', 'Sesuai profilnya', 'data-sort-tab="recommended"', '#d7f0db'],
+    ['hemat', 'Harga hemat', 'Termurah dulu', 'data-sort-tab="low"', '#ffe0c2'],
+    ['habis', 'Stok terbatas', 'Sisa sedikit', 'data-jump="pv-limited"', '#ffd6e5'],
+    ['ulang', 'Beli lagi', 'Dari pesananmu', 'data-route="orders"', '#d6ebff'],
+    ['porsi', 'Hitung porsi', 'Sesuai berat', pet ? `data-pet-edit="${esc(pet.id)}"` : 'data-pet-new', '#fff0b3'],
   ];
   const QI = { cocok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', hemat: '<path d="M4 12l8-8h7v7l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>', habis: '<path d="M12 3c3 4 6 6.5 6 10.5A6 6 0 0 1 6 13.5c0-2.4 1.3-4 3-5.5.3 2 1.3 3 2.4 3.4C11 8.5 11.4 5.5 12 3z"/>', ulang: '<path d="M5 9a7 7 0 0 1 12.5-3L19 8M19 4v4h-4M19 15a7 7 0 0 1-12.5 3L5 16M5 20v-4h4"/>', porsi: '<path d="M4 12h16l-2 6H6z"/><path d="M8 12a4 4 0 0 1 8 0"/>' };
-  const shortcuts = `<nav class="pv-quick" aria-label="Pintasan belanja">${quick.map(([k, l, attr, c]) => `<button type="button" ${attr} style="--c:${c}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${QI[k]}</svg></span>${l}</button>`).join('')}</nav>`;
+  const banner = `<section class="pv-store" aria-label="Toko Viyo’s Marketplace"><div class="pv-awning" aria-hidden="true"></div>
+<div class="pv-carousel" data-carousel><div class="pv-slides" data-slides>${slides.map((x, i) => `<article class="pv-slide ${x.tone}" aria-roledescription="slide" aria-label="${i + 1} dari ${slides.length}"><div class="pv-slide-copy"><span>${x.kicker}</span><h2>${x.title}</h2><p>${x.text}</p><button type="button" ${x.cta[1]}>${x.cta[0]}</button></div><div class="pv-slide-media${x.video ? ' is-video' : ''}"><img src="${x.img}" alt="" loading="${i ? 'lazy' : 'eager'}">${x.video ? '<em>Video segera hadir</em>' : ''}</div></article>`).join('')}</div>
+<div class="pv-dots" role="group" aria-label="Pilih banner">${slides.map((_, i) => `<button type="button" data-slide="${i}" aria-label="Banner ${i + 1}" aria-pressed="${!i}"></button>`).join('')}</div></div>
+<nav class="pv-counter" aria-label="Pintasan belanja">${quick.map(([k, l, sub, attr, c]) => `<button type="button" ${attr} style="--c:${c}"><span class="pv-counter-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${QI[k]}</svg></span><span class="pv-counter-txt"><b>${l}</b><small>${sub}</small></span></button>`).join('')}</nav></section>`;
   // Kategori
   const catCards = CAT_CARDS.map(([cat, title, line, c]) => {
     const items = products.filter(p => p.category === cat);
@@ -167,9 +167,9 @@ function top(ctx, products) {
   const terms = ['makanan kering', 'makanan basah', 'kitten', 'mainan', 'sampo', 'sisir', 'kasur'].filter(t => products.some(p => p.name.toLowerCase().includes(t)));
   const populer = terms.length ? `<section class="pv-block pv-popular" aria-labelledby="pv-pop-title"><header class="pv-block-head"><h2 id="pv-pop-title">Pencarian populer</h2></header><div class="pv-popular-list">${terms.map(t => `<button type="button" data-search="${esc(t)}">${esc(t)}</button>`).join('')}</div></section>` : '';
   const mobPet = pet ? `<button type="button" class="pv-mob-pet" data-pet-edit="${esc(pet.id)}">${P.avatar(pet)}<span><small>Belanja untuk</small><b>${esc(pet.name)}</b></span><em>Ubah</em></button>` : `<button type="button" class="pv-mob-pet" data-pet-new><span class="pv-avatar">+</span><span><small>Belum ada profil</small><b>Kenalkan sahabatmu dulu, yuk</b></span></button>`;
-  return mobPet + banner + shortcuts + forYou + kategori + stokTerbatas + populer;
+  return mobPet + banner + forYou + kategori + stokTerbatas + populer;
 }
-document.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (j) document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+document.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (j) (document.getElementById(j.dataset.jump) || document.getElementById('catalog-title'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 // Sidebar Marketplace: kartu hewan aktif (atau ajakan menambah hewan) di atas filter.
 function sideMarkup(ctx, products) {
   const P = Pets(); if (!P) return '';
@@ -186,7 +186,7 @@ ${needs(pet, ctx, products)}
 <button type="button" class="pv-side-edit" data-pet-edit="${esc(pet.id)}">Ubah profil ${esc(pet.name)}</button></section>`;
 }
 function paintSide(ctx, products) {
-  const side = document.querySelector('.sidebar'); if (!side) return;
+  const side = document.querySelector('.sidebar .side-scroll'); if (!side) return;
   let box = side.querySelector('#pv-side');
   if (!box) { box = document.createElement('div'); box.id = 'pv-side'; side.prepend(box); }
   box.innerHTML = sideMarkup(ctx, products);

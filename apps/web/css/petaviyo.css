@@ -54,3 +54,11 @@ body{background:var(--pv-cream);color:var(--pv-deep)}
 .app-footer{color:#4e6b68}
 .app-footer a{color:var(--pv-teal)}
 .preview-badge{background:var(--pv-orange);color:var(--pv-deep)}
+
+/* ---------- Skala headline (sistem desain) ----------
+   Tiga tingkat untuk semua halaman. :is(#_, ...) menaikkan spesifisitas supaya ukuran lama per halaman kalah. */
+:root{--pv-h-page:clamp(34px,3.7vw,54px);--pv-h-section:clamp(29px,3vw,44px);--pv-h-card:clamp(23px,1.9vw,28px)}
+:is(#_,.pane-head,.eco-head-txt,.hy3-greeting) :is(h1,h2){font-size:var(--pv-h-page);line-height:1.06}
+:is(#_,.catalog-heading,.pv-block-head,.pv-rail,.pm-head,.fc3-flow-head,.fc2-block-head,.fc2-choose,.fc-faq,.hy-section-head,.hv-sec-head,.hv-shelf,.shelf-heading,.hy-community,.activity-schedules,.category-directory,.hv-dog)>h2,
+:is(#_,.catalog-heading,.pv-block-head,.pm-head,.fc3-flow-head,.fc2-block-head,.hy-section-head,.hv-sec-head,.hv-shelf-head,.shelf-heading,.hy-community) h2{font:400 var(--pv-h-section)/1.08 'Lilita One',Nunito,sans-serif}
+:is(#_,.activity-services,.service-card,.empty-state,.personal-overview) h2{font-size:var(--pv-h-card);line-height:1.15}
